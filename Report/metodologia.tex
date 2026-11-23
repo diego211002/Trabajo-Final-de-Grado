@@ -451,14 +451,13 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
   hermeticidad lo hace naturalmente más adecuado para operación a la intemperie sobre agua que 
   el RPLIDAR A3 \cite{Cite17}. \\
 
-  \item \textbf{Cámara USB estándar} \\
-  \textit{Justificación:} Cámara RGB convencional con conexión USB, compatible de 
-  forma nativa con el ordenador a bordo sin necesidad de drivers propietarios ni SDK adicional. 
-  Representa la opción más simple y económica para captura visual, aunque a diferencia de las 
-  cámaras de profundidad no provee directamente información de distancia; el modelo específico 
-  queda por definir según disponibilidad y requisitos de resolución/óptica del proyecto. Este concepto
-  queda referenciado de forma interna, debido a que el equipo de proyecto ya cuenta con experiencia previa 
-  en su integración y uso. 
+  \item \textbf{Cámara USB} \\
+  \textit{Justificación:} Cámara con conexión USB, que el ordenador a bordo lee y alimenta 
+  directamente, sin necesidad de una rama de alimentación ni de una interfaz adicional. Representa la opción 
+  más simple para la captura visual. El concepto se concreta en la cámara Intel RealSense D455, que, además 
+  de la imagen RGB, proporciona una medida de profundidad que queda disponible para una futura detección de obstáculos 
+  \cite{realsense_d400}. Este concepto queda referenciado de forma interna, debido a que el equipo de proyecto 
+  ya cuenta con experiencia previa en su integración y uso.
 
 \end{itemize}
 
@@ -797,7 +796,7 @@ con la solución ya existente en la plataforma USV base.
 
 SF1 & Recibir y ejecutar comandos & Pixhawk 6X \\ \hline
 SF2 & Procesar datos de alto nivel (ordenador a bordo) & Jetson Orin Nano 8 GB \\ \hline
-SF3 & Percibir el entorno & Cámara USB estándar \\ \hline
+SF3 & Percibir el entorno & Cámara USB (Intel RealSense D455) \\ \hline
 SF4 & Almacenar y registrar datos & Registro con rosbag2 (formato SQLite3) \\ \hline
 SF5 & Medir consumo de energía y potencia & Módulo de potencia Ultra-Precise I2C (I2C-INA-BM) \\ \hline
 SF6 & Almacenar y distribuir energía & Batería LiPo TATTU \\ \hline
@@ -829,7 +828,7 @@ muestreo alcanzado o no en M6), y \emph{muestra} a cada registro generado de for
 automática durante una misión continua (un dato entregado por los sensores en M2 y M3, una
 medición de posición en M4 y un mensaje de coordinación en M5). En ambos casos, el tamaño
 mínimo $n$ se calcula con la expresión para estimar una proporción poblacional
-\cite{Cite27,Cite28}:
+\cite{Cite27} \cite{Cite28}:
 \begin{equation}
   n_0 = \frac{Z^2\, p\, q}{e^2},
   \label{eq:cochran}
@@ -878,8 +877,13 @@ de recuperación de la arquitectura de comunicaciones del Objetivo específico 3
 
 \textbf{Prueba 1: Ciclo de arranque y respuesta a comandos (M1).} Esta prueba verifica que cada vehículo 
 arranca correctamente, se integra en el entorno ROS~2 del sistema y responde a comandos básicos. Cada ciclo 
-se compone del arranque del sistema, el establecimiento de la comunicación entre el autopiloto y ROS~2 y el 
-envío de un comando de prueba, y se registra su resultado binario (Éxito/Falla). \emph{Tamaño de muestra:} 
+comienza con el reinicio del autopiloto de un vehículo, que en el USV1 se realiza desconectando y reconectando 
+su enlace USB con la Jetson y en el USV2, apagándolo y encendiéndolo. El ciclo se considera un éxito si, en un 
+máximo de 120~s, se restablece la comunicación con ROS~2 y el autopiloto confirma en su estado el modo Hold 
+solicitado. La comunicación se da por establecida cuando ROS~2 recibe la telemetría del autopiloto y este 
+responde a un comando sin efecto sobre el vehículo: una consulta a uno de sus servicios en el USV1 y un 
+comando con su acuse de recibo (\texttt{COMMAND\_ACK}) en el USV2. Los ciclos se ejecutan con un solo 
+vehículo cada vez, y de cada uno se registra su resultado binario (Éxito/Falla). \emph{Tamaño de muestra:} 
 considerando cada ciclo como un
 ensayo, con $p = 0.90$ y $q = 0.10$, la Ecuación~\eqref{eq:cochran} resulta en
 \begin{equation*}
@@ -894,12 +898,14 @@ repartidos en 25 por vehículo, lo que además cumple el mínimo de 10 ciclos po
 establecido en la Tabla \ref{tab:metricas}. El criterio de aceptación es una tasa de éxito $\geq 90\%$.
 
 \textbf{Prueba 2: Desempeño de sensores en misión continua (M2, M3, M9).} Esta prueba
-verifica, en una única misión continua de al menos 30 minutos en laboratorio, la
-disponibilidad de los sensores (porcentaje de tiempo con datos válidos sin interrupciones), la
+verifica, en una única misión continua de al menos 30 minutos en laboratorio, la disponibilidad de los sensores, 
+que comprende la cámara del USV1 y el receptor GNSS, la unidad inercial y la medida de batería de cada vehículo 
+(porcentaje de tiempo con datos válidos sin interrupciones), la
 latencia de adquisición (tiempo entre la captura física y su publicación en ROS~2) y
 la frecuencia de captura de imágenes (toma de tiempo de cada imagen).
-\emph{Tamaño de muestra:} a $\approx 1$~Hz, la misión genera una población finita de
-$N \approx 1800$ muestras. Para M2 y M3 se evalúa la proporción de muestras válidas y de
+\emph{Tamaño de muestra:} a la frecuencia mínima de 1~Hz que exige M9, la misión 
+genera una población finita de $N \approx 1800$ muestras. Para M2 y M3 se evalúa la 
+proporción de muestras válidas y de
 muestras con latencia $\leq 500$~ms, con $p = 0.90$ y $e = 10\%$. Se parte del mismo
 $n_0 = 34.57$ calculado en la Prueba 1 y se aplica la Ecuación~\eqref{eq:fpc}:
 \begin{equation*}
@@ -954,7 +960,6 @@ vacío. El criterio de aceptación corresponde a ausencia de modificación estru
 cargado dentro del rango de estabilidad de referencia. \emph{Tamaño de muestra:} censo; una
 inspección completa y un cálculo de GM por condición de carga (cargado y vacío).
 
-\newpage
 
 \subsection{Validación del sistema completo}
 \label{subsec:pruebas_sistema}

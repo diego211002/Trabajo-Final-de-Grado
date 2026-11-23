@@ -26,17 +26,17 @@ limitaciones de la arquitectura; el diseño detallado de cada subsistema se abor
 \label{subsec:flota_heterogenea}
  
 La flota es heterogénea y con roles diferenciados. El USV1 actúa como vehículo líder: además del autopiloto 
-Pixhawk~6X, integra el ordenador a bordo Jetson Orin Nano y la cámara USB, con los que percibe el entorno, 
-detecta obstáculos y registra la información visual de la misión. El USV2 actúa como vehículo seguidor e integra 
+Pixhawk~6X, integra el ordenador a bordo Jetson Orin Nano y la cámara Intel RealSense D455, 
+con los que percibe el entorno y registra la información visual de la misión. El USV2 actúa como vehículo seguidor e integra 
 el autopiloto, los sensores de navegación, el módulo de medición de potencia y los equipos de comunicación, sin 
 ordenador a bordo ni cámara. Ambos mantienen la propulsión y la estructura de la plataforma original (SF9 y SF10).
  
-Esta asimetría responde a la jerarquía de necesidades de la Tabla~\ref{tab:necesidades}: la coordinación de dos 
+Esta asimetría responde a la jerarquía de necesidades de la Tabla~\ref{tab:necesidades}, donde la coordinación de dos 
 USV es imprescindible y exige que ambos naveguen de forma autónoma, mientras que la captura de imágenes, de 
 importancia 3, puede demostrarse con un único vehículo. Omitir el ordenador a bordo y la cámara en el USV2 reduce 
-la masa añadida y su efecto sobre la estabilidad (M7 y M11) sin renunciar a la percepción en la flota, ya que, 
-mediante el esquema líder--seguidor descrito en la Sección~\ref{subsec:concepto_operacion}, el USV2 solo navega 
-por la trayectoria que el USV1 ya ha inspeccionado. Además, la configuración demuestra que un vehículo que solo 
+la masa añadida y su efecto sobre la estabilidad (M7 y M11) sin renunciar a la información visual de la misión, 
+ya que el USV2 recorre la misma ruta que el USV1 registra con su cámara y solo avanza por tramos que el 
+líder ya ha recorrido. Además, la configuración demuestra que un vehículo que solo 
 disponga de autopiloto y enlace de red puede incorporarse a la flota sin modificar la lógica de la estación base, 
 lo que facilita la extensión futura a más vehículos. La Tabla~\ref{tab:distribucion_subfunciones} resume el reparto 
 de las subfunciones entre los tres nodos.
@@ -52,7 +52,7 @@ de las subfunciones entre los tres nodos.
 \textbf{Subfunción} & \textbf{Estación base} & \textbf{USV1 (líder)} & \textbf{USV2 (seguidor)} \\ \hline
 SF1 Recibir y ejecutar comandos & -- & Pixhawk 6X con GNSS M8N & Pixhawk 6X con GNSS M8N \\ \hline
 SF2 Procesar datos de alto nivel & -- & Jetson Orin Nano 8 GB & -- \\ \hline
-SF3 Percibir el entorno & -- & Cámara USB & -- \\ \hline
+SF3 Percibir el entorno & -- & Cámara USB Intel RealSense D455 & -- \\ \hline
 SF4 Almacenar y registrar datos & rosbag2 de ambos USV & Registro del autopiloto (rosbag2 local opcional) & Registro del 
 autopiloto \\ \hline
 SF5 Medir consumo de energía & -- & I2C-INA-BM & I2C-INA-BM \\ \hline
@@ -81,9 +81,10 @@ Sección~\ref{subsec:alimentacion}.
 El control se organiza en tres niveles, representados en la Figura~\ref{fig:arquitectura_informacion}. En la 
 estación base, un nodo coordinador de ROS~2 define la misión, asigna los \textit{waypoints} y sigue el progreso 
 de la flota, mientras el operador supervisa ambos vehículos desde la estación de control y los datos de la misión 
-se registran. En el USV1, el ordenador a bordo ejecuta ROS~2 Jazzy y se encarga de la percepción y del registro 
-de imágenes. En ambos vehículos, el autopiloto con ArduPilot Rover estima el estado, calcula las consignas de 
-rumbo y velocidad, gobierna los propulsores y ejecuta los mecanismos de seguridad \cite{kumar2025} \cite{aliane2026}.
+se registran. En el USV1, el ordenador a bordo ejecuta ROS~2 Jazzy y se encarga de ejecutar la misión del líder y 
+de capturar y registrar las imágenes. En ambos vehículos, el autopiloto con ArduPilot Rover estima el estado, 
+calcula las consignas de rumbo y velocidad, gobierna los propulsores y ejecuta los mecanismos de 
+seguridad \cite{kumar2025} \cite{aliane2026}.
 
 \FloatBarrier
 \begin{figure}[htbp]
@@ -93,18 +94,20 @@ rumbo y velocidad, gobierna los propulsores y ejecuta los mecanismos de segurida
 \label{fig:arquitectura_informacion}
 \end{figure}
  
-La heterogeneidad de la flota da lugar a dos caminos de comunicación que convergen en un mismo grafo de ROS~2. En 
-el USV1, el autopiloto se conecta por un enlace serie al ordenador a bordo y publica sus datos como tópicos de 
-ROS~2 mediante la interfaz DDS nativa de ArduPilot y el agente micro-ROS de la Jetson; estos tópicos alcanzan la 
-estación base a través del enlace Ubiquiti gracias al descubrimiento descentralizado de DDS \cite{albatati2026}. 
-En el USV2, el autopiloto se conecta por Ethernet al radio Bullet AC y envía MAVLink sobre UDP a la estación base, 
-donde MAVROS lo traduce a tópicos de ROS~2. Al publicar cada vehículo bajo su propio espacio de nombres, 
-\texttt{/usv1} y \texttt{/usv2}, el coordinador interactúa con ambos de la misma forma.
+La heterogeneidad de la flota da lugar a dos caminos de comunicación que convergen en un mismo grafo de ROS~2. 
+En el USV1, el autopiloto se conecta por USB al ordenador a bordo y publica sus datos como tópicos de ROS~2 
+mediante la interfaz DDS nativa de ArduPilot y el agente Micro~XRCE-DDS de la Jetson. Estos tópicos alcanzan la 
+estación base a través del enlace Ubiquiti, y un servidor de descubrimiento situado en la base permite que los 
+nodos de ambos equipos se encuentren \cite{albatati2026}. En el USV2, el autopiloto se conecta por Ethernet al radio Bullet AC y envía MAVLink sobre UDP a la estación base, 
+donde MAVROS lo traduce a tópicos de ROS~2. Al publicar cada vehículo bajo sus propios espacios de nombres, 
+\texttt{/ap} y \texttt{/usv1} en el USV1 y \texttt{/usv2} en el USV2, el tráfico de ambos permanece separado y 
+el coordinador interactúa con los dos de forma equivalente.
  
-Sobre esta estructura se apoya la cooperación. El USV1 publica su posición y, si detecta un obstáculo, este genera un aviso; 
-el coordinador traduce ambos en consignas para el USV2, al que envía a través de MAVROS los puntos de la 
-trayectoria del líder o la orden de detenerse. Para ello, el autopiloto del USV2 opera en modo Guided 
-(Sección~\ref{subsec:mavlink_mavros}). Como la comunicación sigue una topología en estrella, todo intercambio 
+Sobre esta estructura se apoya la cooperación: El coordinador envía la ruta al nodo de misión del USV1 y 
+sigue su avance. A medida que el líder alcanza cada punto, envía al USV2, a través de MAVROS, los puntos ya 
+recorridos, o la orden de detenerse cuando se produce un fallo o la separación entre ambos es insuficiente. Para 
+ello, los autopilotos de los dos vehículos operan en modo Guided, que acepta consignas de posición enviadas en 
+tiempo real (Sección~\ref{subsec:mavlink_mavros}). Como la comunicación sigue una topología en estrella, todo intercambio 
 entre vehículos atraviesa la estación base, y la latencia entre ellos es aproximadamente la suma de las de cada 
 uno con la base (Sección~\ref{subsec:metricas_enlace}); por ello, M5 se mide entre la base y cada USV.
  
@@ -142,9 +145,9 @@ toda la flota, y la Figura~\ref{fig:flujo_ejecucion}, la ejecución cooperativa.
  
 En la preparación (Figura~\ref{fig:flujo_preparacion}), el sistema verifica los enlaces y el autodiagnóstico de 
 cada vehículo antes de continuar, de modo que ninguna misión comienza con un vehículo no apto. El operador 
-introduce los puntos de muestreo y los criterios de éxito de la misión, el coordinador carga la ruta en el 
-USV1 y prepara la del USV2, que recorre los mismos puntos y, al transferir el control al sistema autónomo, se 
-inicia el registro de datos.
+introduce los puntos de muestreo y los criterios de éxito de la misión, el coordinador envía la 
+ruta al nodo de misión del USV1 y prepara la del USV2, que recorre los mismos puntos y, al transferir el 
+control al sistema autónomo, se inicia el registro de datos.
 
 
 \begin{figure}[!htb]
@@ -155,16 +158,15 @@ inicia el registro de datos.
 \end{figure}
  
 En la ejecución (Figura~\ref{fig:flujo_ejecucion}), ambos vehículos navegan de forma simultánea sobre 
-la misma ruta, el USV2 con retraso respecto al líder. El 
-USV1 navega hacia cada punto de su ruta mientras percibe el entorno: ante un fallo propio, como la pérdida de 
-un enlace, la falta de energía o la degradación del posicionamiento, ejecuta el subproceso de recuperación, y 
-ante un obstáculo se detiene y el aviso se transmite al USV2 a través de la base. El USV2 recibe la ruta ya 
-recorrida por el líder y navega sobre ella con una distancia de separación; conserva la misma comprobación de 
-fallos, que realiza su autopiloto, pero sustituye la detección de obstáculos por la comprobación de una orden de 
-parada. Ambos registran los datos al entrar en el círculo de aceptación de cada punto de muestreo \cite{jin2025}. 
-La cooperación consiste así en compartir la percepción: el USV2 solo avanza por zonas inspeccionadas por el USV1 
-y, si deja de recibir una ruta actualizada, permanece detenido. La fase termina cuando los dos vehículos han 
-completado sus puntos.
+la misma ruta, el USV2 con retraso respecto al líder. El USV1 navega hacia cada punto de su ruta mientras 
+registra el entorno con su cámara y, ante un fallo propio, como la pérdida de un enlace, la falta de energía 
+o la degradación del posicionamiento, ejecuta el subproceso de recuperación. El USV2 recibe la ruta ya recorrida 
+por el líder y navega sobre ella con una distancia de separación; conserva la misma comprobación de fallos, que 
+realiza su autopiloto, y comprueba además si ha recibido una orden de parada, que la estación base emite cuando 
+el líder sufre un fallo o la separación entre ambos es insuficiente. Ambos registran los datos al entrar en el 
+círculo de aceptación de cada punto de muestreo \cite{jin2025}. La cooperación consiste así en que el líder abre 
+la ruta: el USV2 solo avanza por tramos que el USV1 ya ha recorrido y, si deja de recibir una ruta actualizada, 
+permanece detenido. La fase termina cuando los dos vehículos han completado sus puntos.
  
 En el cierre (Figura~\ref{fig:flujo_cierre}), los vehículos retornan al punto de partida, se descargan los 
 registros y la misión se evalúa frente a los criterios definidos en la preparación, clasificándose como exitosa 
@@ -179,9 +181,11 @@ con los que se calcula la tasa de éxito de misión (M6), según lo definido en 
 La arquitectura asume de forma deliberada cinco limitaciones. La estación base es el único punto de coordinación 
 de la flota, consecuencia de la topología en estrella, adecuada para dos vehículos que operan dentro del alcance 
 definido por M8. El USV2 depende del avance del líder y del enlace: si el USV1 se detiene o el enlace se pierde, 
-permanece detenido, lo que sacrifica disponibilidad a cambio de seguridad. La detección de obstáculos se limita al 
-campo de visión de la cámara del USV1, por lo que no se detectan los obstáculos que aparezcan tras su paso. Además, la 
-georreferenciación absoluta de los datos depende del receptor GNSS estándar de cada autopiloto, con una 
+permanece detenido, lo que sacrifica disponibilidad a cambio de seguridad. El sistema no detecta obstáculos: la 
+cámara del USV1 registra el entorno, pero no interviene en la navegación, por lo que la seguridad frente a 
+obstáculos depende de planificar la ruta por zonas despejadas y de la supervisión del operador, que puede detener 
+la flota en cualquier momento. Además, la georreferenciación absoluta de los datos depende del receptor GNSS 
+estándar de cada autopiloto, con una 
 incertidumbre del orden de 2~m \cite{Cite29}, suficiente para la navegación por \textit{waypoints} pero no para 
 ubicar las muestras con precisión centimétrica. Por último, la información visual de la misión procede únicamente 
 del USV1.
@@ -230,8 +234,6 @@ equipo de la estación base se conecta por Ethernet. En cada vehículo, el puert
 Bullet se conecta al equipo que da acceso al vehículo: la Jetson Orin Nano en el USV1 y el puerto Ethernet del 
 Pixhawk~6X en el USV2.
 
-\newpage
-
 La Figura~\ref{fig:equipos_red} muestra los dos radios empleados. Ambos disponen de conectores para antenas 
 externas: el Rocket Prism admite dos antenas, una por cada cadena de radio, y el Bullet AC una, a través de 
 su conector de tipo N y un adaptador para la antena SpiroNET.
@@ -240,13 +242,13 @@ su conector de tipo N y un adaptador para la antena SpiroNET.
 \centering
 \begin{subfigure}[b]{0.45\textwidth}
   \centering
-  \includegraphics[height=7cm,keepaspectratio]{fig/rocket.jpeg}
+  \includegraphics[height=9cm,keepaspectratio]{fig/rocket.jpeg}
   \caption{Rocket Prism 5AC Gen2 de la estación base, con una antena SpiroNET.}
   \label{fig:rocket}
 \end{subfigure}\hfill
 \begin{subfigure}[b]{0.45\textwidth}
   \centering
-  \includegraphics[height=7cm,keepaspectratio]{fig/bullet.jpeg}
+  \includegraphics[height=9cm,keepaspectratio]{fig/bullet.jpeg}
   \caption{Bullet AC de los vehículos.}
   \label{fig:bullet}
 \end{subfigure}
@@ -256,9 +258,10 @@ su conector de tipo N y un adaptador para la antena SpiroNET.
  
 Los tres radios operan en modo puente transparente de capa~2, de modo que todos los equipos de la base y de 
 los vehículos pertenecen a una misma subred, como si estuvieran conectados a un único conmutador. Esta elección 
-simplifica la integración en dos aspectos: el descubrimiento de nodos de DDS, basado en mensajes de multidifusión, 
-alcanza de forma nativa a la Jetson y al equipo de la base sin configurar encaminamiento alguno 
-\cite{albatati2026}, y los mensajes MAVLink del USV2 viajan sobre UDP directamente entre su autopiloto y la 
+simplifica la integración en dos aspectos: el descubrimiento de nodos de DDS alcanza a la Jetson y al equipo de 
+la base sin configurar encaminamiento alguno, ya que ambos se registran a través de la misma subred en el 
+servidor de descubrimiento de la base \cite{albatati2026}, y los mensajes MAVLink del USV2 viajan sobre UDP 
+directamente entre su autopiloto y la 
 instancia de MAVROS de la base. Además, el punto de acceso coordina el acceso al medio de las estaciones 
 mediante el protocolo airMAX \cite{Cite25}, lo que resulta relevante en la flota, porque los dos USV 
 pueden encontrarse lo bastante alejados como para no detectarse entre sí y, en un acceso por contienda, 
@@ -284,8 +287,9 @@ exploración limitada a los canales permitidos.
  
 \subsubsection{Ancho de canal}
  
-El ancho de canal se dimensiona a partir del tráfico que debe soportar el enlace. La Tabla~\ref{tab:demanda_trafico} 
-estima esa demanda para los dos vehículos, considerando que solo el USV1 transmite imágenes.
+El ancho de canal se dimensiona a partir del tráfico que debe soportar el enlace. La 
+Tabla~\ref{tab:demanda_trafico} estima esa demanda para los dos vehículos, considerando que solo 
+el USV1 transmite imágenes y que, durante la misión, envía únicamente una muestra periódica.
  
 \begin{table}[!htb]
 \centering
@@ -296,19 +300,23 @@ estima esa demanda para los dos vehículos, considerando que solo el USV1 transm
 \hline
 \textbf{Flujo de datos} & \textbf{Tasa estimada} & \textbf{Supuesto} \\ \hline
 Telemetría y consignas MAVLink del USV2 & $\leq$ 50 kbit/s & Flujos de estado a frecuencias de hasta 10~Hz \\ \hline
-Tópicos de estado, consumo y avisos del USV1 (ROS~2) & $\leq$ 200 kbit/s & Incluye la sobrecarga de DDS \\ \hline
-Imágenes del USV1 & 1,6--2,4 Mbit/s & JPEG de 1280~$\times$~720 de 100--150~kB a 2~Hz (valor ideal de M9) \\ \hline
-\textbf{Total} & \textbf{$<$ 3 Mbit/s} & \\ \hline
+Tópicos de estado, consumo y misión del USV1 (ROS~2) & $\leq$ 200 kbit/s & Incluye la sobrecarga de DDS \\ \hline
+Imágenes del USV1 & $\leq$ 25~kbit/s & Muestra JPEG de 640~$\times$~480 de hasta 60~kB cada 20~s \\ \hline
+\textbf{Total} & \textbf{$<$ 0,3~Mbit/s} & \\ \hline
 \end{tabular}
 \end{table}
  
-La demanda total, inferior a 3~Mbit/s, puede cubrirse con un canal estrecho, cuya capacidad real se caracteriza 
-en el Capítulo~\ref{cap:resultados}. Un canal más ancho aumenta la capacidad, pero reduce la sensibilidad del 
-receptor y, con ella, el alcance, mientras que los canales estrechos ganan robustez frente a las 
-interferencias y a las variaciones de señal provocadas por el movimiento de las embarcaciones \cite{Cite25}. 
-Como el sistema requiere sobre todo alcance (M8) y su demanda de tráfico es reducida, se adopta un ancho de 
-canal de 10~MHz, y se mantiene el de 20~MHz como alternativa si el envío de imágenes demandara mayor capacidad.
- 
+
+La demanda total, inferior a 0,3~Mbit/s, es reducida porque el vídeo y las capturas de la cámara se guardan a 
+bordo y solo una muestra periódica atraviesa el enlace durante la misión; el registro completo se descarga al 
+terminar, con los vehículos de vuelta en el punto de partida, sin competir con el tráfico de coordinación. Esta 
+demanda puede cubrirse con un canal estrecho, cuya capacidad real se caracteriza en el Capítulo~\ref{cap:resultados}. Un canal más 
+ancho aumenta la capacidad, pero reduce la sensibilidad del receptor y, con ella, el alcance, mientras que los 
+canales estrechos ganan robustez frente a las interferencias y a las variaciones de señal provocadas por el 
+movimiento de las embarcaciones \cite{Cite25}. Como el sistema requiere sobre todo alcance (M8) y su demanda de 
+tráfico es reducida, se adopta un ancho de canal de 10~MHz, y se mantiene el de 20~MHz como alternativa si una 
+ampliación posterior requiriese transmitir imágenes de forma continua.
+
 \subsubsection{Antenas y potencia radiada}
  
 Cada Bullet AC emplea una antena omnidireccional SpiroNET de polarización circular a derechas (RHCP), y el 
@@ -354,22 +362,25 @@ Router de la base & 192.168.1.1 & Interconexión de los equipos de la base \\ \h
 Rocket Prism 5AC Gen2 & 192.168.1.2 & Punto de acceso (gestión) \\ \hline
 Bullet AC -- USV1 & 192.168.1.3 & Estación (gestión) \\ \hline
 Bullet AC -- USV2 & 192.168.1.4 & Estación (gestión) \\ \hline
-Equipo de la estación base & 192.168.1.10 & Coordinación, MAVROS, supervisión en ROS~2 y estación de respaldo \\ \hline
+Equipo de la estación base & 192.168.1.10 & Coordinación, MAVROS, servidor de descubrimiento, supervisión en ROS~2 y estación de respaldo \\ \hline
 Equipo adicional (opcional) & 192.168.1.11 & Reparto de funciones de la base \\ \hline
-Jetson Orin Nano -- USV1 & 192.168.1.20 & Ordenador a bordo (ROS~2 y agente micro-ROS) \\ \hline
+Jetson Orin Nano -- USV1 & 192.168.1.20 & Ordenador a bordo (ROS~2 y agente Micro~XRCE-DDS) \\ \hline
 Pixhawk 6X -- USV2 & 192.168.1.30 & Autopiloto (MAVLink sobre UDP) \\ \hline
 \end{tabular}
 \end{table}
  
 Sobre esta red se definen los dos caminos lógicos descritos en la Sección~\ref{subsec:arquitectura_informacion}, 
-ambos soportados por la versión 4.7.2 de ArduPilot Rover instalada en los autopilotos. En el USV2, la interfaz 
-Ethernet del autopiloto se habilita y se asigna a la subred mediante los parámetros de red de ArduPilot, y se 
-configura para enviar MAVLink sobre UDP al equipo de la base, donde MAVROS publica los datos del vehículo bajo el 
-espacio de nombres \texttt{/usv2}. En el USV1, el autopiloto se conecta a la Jetson mediante un enlace UART a 
-través de su puerto TELEM2, y el agente micro-ROS de la Jetson publica sus datos bajo \texttt{/usv1}. La Jetson y 
-el equipo de la base comparten el mismo identificador de dominio de ROS~2 (\texttt{ROS\_DOMAIN\_ID}), de modo que 
-forman un único grafo de nodos, mientras que los espacios de nombres mantienen separado el tráfico de cada 
-vehículo \cite{albatati2026}.
+ambos soportados por la versión~4.7.2 de ArduPilot Rover instalada en los autopilotos. En el USV2, la 
+interfaz Ethernet del autopiloto se habilita y se asigna a la subred mediante 
+los parámetros de red de ArduPilot, y se configura para enviar 
+MAVLink sobre UDP al puerto 14550 del equipo de la base, donde MAVROS publica los datos del vehículo bajo el 
+espacio de nombres \texttt{/usv2}. En el USV1, el autopiloto se conecta a la Jetson por USB, y el agente 
+Micro~XRCE-DDS de la Jetson publica sus datos bajo el espacio de nombres \texttt{/ap} que les asigna ArduPilot, 
+mientras que los nodos propios del vehículo emplean \texttt{/usv1} 
+(Sección~\ref{subsec:integracion_autopilotos}). La Jetson y el equipo de la base comparten el mismo identificador 
+de dominio de ROS~2 (\texttt{ROS\_DOMAIN\_ID}) y se registran en el servidor de descubrimiento de la base, de 
+modo que forman un único grafo de nodos, mientras que los espacios de nombres mantienen separado el tráfico de 
+cada vehículo \cite{albatati2026}.
  
 % ---------------------------------------------------------------------
 \subsection{Enlace redundante por radiofrecuencia}
@@ -380,7 +391,7 @@ módem conectado al puerto TELEM1 de su autopiloto, como en la plataforma origin
 estación base dispone de dos módems conectados por USB a la estación de respaldo con Mission Planner. Cada pareja 
 se configura con un identificador de red (\textit{NetID}) distinto, de forma que los módems solo se enlazan con 
 su pareja y las dos comunicaciones no interfieren entre sí \cite{Cite10}, y cada autopiloto recibe un 
-identificador de sistema MAVLink distinto (\texttt{SYSID\_THISMAV}), lo que permite a la estación de respaldo 
+identificador de sistema MAVLink distinto (\texttt{MAV\_SYSID}), lo que permite a la estación de respaldo 
 distinguir ambos vehículos. Los módems operan en la banda de 868~MHz, la habilitada en Europa para este tipo de 
 dispositivos, como en otros sistemas europeos similares \cite{gogendeau2024}, con una potencia de transmisión 
 limitada a 500~mW, ajustada a la subbanda y al ciclo de trabajo que admite la normativa.
@@ -396,10 +407,10 @@ un segundo equipo.
  
 En conjunto, la arquitectura de comunicaciones no introduce saltos de encaminamiento entre la base y cada 
 vehículo, por lo que la latencia de coordinación (M5) queda determinada principalmente por el enlace inalámbrico. 
-Los mensajes entre vehículos, como el aviso de obstáculo del USV1 al USV2, atraviesan dos saltos inalámbricos a 
-través de la base, y su latencia es aproximadamente la suma de ambos. El alcance (M8), en cambio, depende de la 
-ganancia y la altura de las antenas, y se verifica con la prueba de alcance del canal principal de la 
-Sección~\ref{subsec:pruebas_integracion}.
+Los mensajes entre vehículos, como el avance del USV1 que da lugar a una consigna para el USV2, atraviesan 
+dos saltos inalámbricos a través de la base, y su latencia es aproximadamente la suma de ambos. El alcance (M8), 
+en cambio, depende de la ganancia y la altura de las antenas, y se verifica con la prueba de alcance del canal 
+principal de la Sección~\ref{subsec:pruebas_integracion}.
 
 % =====================================================================
 % Capítulo 4 — Sección 4.3: Hardware embarcado (versión 1)
@@ -411,8 +422,7 @@ Sección~\ref{subsec:pruebas_integracion}.
 %   jetson_orin_nano
 % Las líneas marcadas con %% PENDIENTE dependen de datos por confirmar.
 % =====================================================================
- 
-\newpage
+
 
 \section{Hardware embarcado}
 \label{sec:hardware_embarcado}
@@ -451,7 +461,7 @@ Receptor de radiocontrol & Entrada RC del autopiloto & \checkmark & \checkmark \
 I2C-INA-BM & Bus I2C del autopiloto, a la salida de la batería de la carga útil & \checkmark & \checkmark \\ \hline
 Bullet AC & Ethernet y alimentación por PoE pasivo desde el inyector & \checkmark & \checkmark \\ \hline
 Inyector PoE APOE03 & Entrada desde la batería; puerto de datos a la Jetson (USV1) o al puerto Ethernet del autopiloto (USV2) & \checkmark & \checkmark \\ \hline
-Jetson Orin Nano & UART con el puerto TELEM2 del autopiloto; Ethernet con el inyector PoE & \checkmark & -- \\ \hline
+Jetson Orin Nano & USB con el autopiloto (interfaz DDS) y Ethernet con el inyector PoE & \checkmark & -- \\ \hline
 Convertidor D42V110F18 & Entre la batería y la entrada de alimentación de la Jetson & \checkmark & -- \\ \hline
 Cámara USB & USB de la Jetson, que también la alimenta & \checkmark & -- \\ \hline
 \end{tabularx}
@@ -479,6 +489,8 @@ vehículo se instala.
 cada conexión de la Tabla~\ref{tab:lista_cables}.}
 \label{fig:conexionado}
 \end{figure}
+
+\vspace{3cm}
  
 \begin{table}[!htb]
 \centering
@@ -498,7 +510,7 @@ cada conexión de la Tabla~\ref{tab:lista_cables}.}
 7 & Convertidor de descarga → inyector PoE & Alimentación & Rama del radio & \checkmark & \checkmark \\ \hline
 8 & Inyector PoE → Bullet AC & Alimentación y datos (PoE) & Energía y red local en un único cable & \checkmark & \checkmark \\ \hline
 9 & Inyector PoE $\leftrightarrow$ Jetson Orin Nano (USV1) o Pixhawk 6X (USV2) & Datos (Ethernet) & Acceso a la red local & \checkmark & \checkmark \\ \hline
-10 & Pixhawk 6X $\leftrightarrow$ Jetson Orin Nano & Datos (serie) & Integración del autopiloto con ROS~2 & \checkmark & -- \\ \hline
+10 & Pixhawk 6X $\leftrightarrow$ Jetson Orin Nano & Datos (USB) & Integración del autopiloto con ROS~2 & \checkmark & -- \\ \hline
 11 & Medidor de potencia → Pixhawk 6X & Datos (I2C) & Consumo de la carga útil en la telemetría & \checkmark & \checkmark \\ \hline
 12 & RFD900x $\leftrightarrow$ Pixhawk 6X & Datos (serie) & Telemetría por el enlace redundante & \checkmark & \checkmark \\ \hline
 13 & GPS + M8N → Pixhawk 6X & Datos (serie) & Posición y rumbo & \checkmark & \checkmark \\ \hline
@@ -512,12 +524,16 @@ cada conexión de la Tabla~\ref{tab:lista_cables}.}
 
 \newpage
  
-La diferencia entre ambos vehículos se concentra en el acceso a la red local. En el USV1, el puerto de datos del 
-inyector PoE se conecta a la Jetson, que a su vez se comunica con el autopiloto por el puerto TELEM2, de modo que el 
-ordenador a bordo actúa como intermediario entre el autopiloto y el resto del sistema. En el USV2, el mismo puerto se 
-conecta directamente al puerto Ethernet del Pixhawk~6X, lo que elimina el ordenador a bordo sin modificar el resto 
-del conexionado. La cámara se alimenta y se comunica a través del USB de la Jetson, por lo que no requiere una rama 
-de alimentación propia.
+La diferencia entre ambos vehículos se concentra en el acceso a la red local. En el USV1, el puerto de datos 
+del inyector PoE se conecta a la Jetson (conexión 9), que a su vez se comunica con el autopiloto por USB 
+(conexión 10), de modo que el ordenador a bordo actúa como intermediario entre el autopiloto y el resto del 
+sistema. En el USV2, la conexión 9 llega directamente al puerto Ethernet del Pixhawk 6X, por lo que el vehículo 
+prescinde del ordenador a bordo y de las conexiones 5, 6, 10 y 15 sin modificar el resto del conexionado. La 
+cámara se alimenta y se comunica a través de un puerto USB~3 de la Jetson (conexión 15), por 
+lo que no requiere una rama de alimentación propia y su consumo se incluye en el de la rama del ordenador a 
+bordo (Sección~\ref{subsec:presupuesto_potencia}). Por último, la conexión USB con el autopiloto se emplea 
+solo para los datos, ya que el Pixhawk 6X da prioridad a su alimentación principal, procedente del módulo 
+PM02D (conexión 4).
  
 % ---------------------------------------------------------------------
 \subsection{Arquitectura de alimentación y medición de energía}
@@ -585,10 +601,10 @@ Tabla~\ref{tab:presupuesto_potencia} recoge el resultado para cada vehículo.
 Autopiloto y periféricos (Pixhawk 6X, GNSS, RFD900x, receptor RC), límite del módulo PM02D \cite{holybro_pm02d} & 5,2 & 3000 & 15,6 & 15,6 \\ \hline
 Red local (Bullet AC) & 24 & 333 & 8,0 & 8,0 \\ \hline
 Ordenador a bordo (Jetson Orin Nano, modo de 25~W) & 18 & 1389 & 25,0 & -- \\ \hline
-Cámara USB & 5 & 500 & 2,5 & -- \\ \hline
-Pérdidas del regulador (rendimiento del 90~\%) & -- & -- & 3,1 & -- \\ \hline
-\textbf{Subtotal} & & & \textbf{54,2} & \textbf{23,6} \\ \hline
-\textbf{Potencia de diseño (+25~\%)} & & & \textbf{67,7} & \textbf{29,5} \\ \hline
+Cámara USB Intel RealSense D455 \cite{realsense_d400} & 5 & 700 & 3,5 & -- \\ \hline
+Pérdidas del regulador (rendimiento del 90~\%) & -- & -- & 3,2 & -- \\ \hline
+\textbf{Subtotal} & & & \textbf{55,3} & \textbf{23,6} \\ \hline
+\textbf{Potencia de diseño (+25~\%)} & & & \textbf{69,1} & \textbf{29,5} \\ \hline
 \end{tabularx}
 \end{table}
  
@@ -600,7 +616,7 @@ en operación típica, con la Jetson en su modo de 15~W, el consumo real es infe
 El medidor de potencia permite contrastar estas estimaciones con el consumo medido durante las pruebas.
  
 El mismo dimensionamiento sirve para comprobar los elementos de la cadena de alimentación. A la tensión mínima de la 
-batería, la potencia de diseño del USV1 supone unos 3,4~A, muy por debajo de la capacidad de descarga de la batería. 
+batería, la potencia de diseño del USV1 supone unos 3,5~A,, muy por debajo de la capacidad de descarga de la batería. 
 La rama del ordenador a bordo requiere menos de 2~A a 18~V, incluido el margen de diseño, muy por debajo de los 8~A 
 del convertidor. Por último, el umbral de batería baja se fija en 21,0~V, equivalente a 3,5~V por celda, de modo que 
 la tensión entregada al Bullet AC se mantiene lo más próxima posible a su alimentación nominal de 24~V y el enlace 
@@ -627,54 +643,22 @@ publica, se indican como estimación; todas se verifican por pesaje en la prueba
 Batería TATTU 6S 4500~mAh & 650 & 650 \\ \hline
 Bullet AC & 116 & 116 \\ \hline
 Jetson Orin Nano (estimación) & 175 & -- \\ \hline
-Cámara USB (estimación) & 50 & -- \\ \hline
+Cámara RealSense D455 \cite{realsense_d400} & 116 & -- \\ \hline
 Inyector PoE APOE03 & 40 & 40 \\ \hline
 Convertidor D42V110F18 & 15 & -- \\ \hline
 Antena SpiroNET (estimación) & 10 & 10 \\ \hline
 Monitor I2C-INA-BM & 4 & 4 \\ \hline
 Cableado, conectores y soportes (estimación) & 100 & 80 \\ \hline
-\textbf{Total} & \textbf{$\approx$1160} & \textbf{$\approx$900} \\ \hline
+\textbf{Total} & \textbf{$\approx$1226} & \textbf{$\approx$900} \\ \hline
 \end{tabularx}
 \end{table}
  
-La masa añadida es de aproximadamente 1,16~kg en el USV1 y 0,90~kg en el USV2, muy por debajo del valor marginal 
+La masa añadida es de aproximadamente 1,23~kg en el USV1 y 0,90~kg en el USV2, muy por debajo del valor marginal 
 de 5~kg de M7 y también del ideal de 4~kg. Sumada a la de la plataforma, de unos 6,2~kg 
 (Apéndice~\ref{ap:diagnostico}), la masa total resulta de unos 7,4~kg en el USV1 y 7,1~kg en el USV2, dentro del 
 margen de 10 a 12~kg que el grupo recomienda no superar a partir de sus ensayos de lastre. La batería de la 
-carga útil representa más de la mitad de la masa añadida en ambos vehículos, por lo que su ubicación en el 
-casco es la que más influye en la estabilidad, …por lo que su ubicación en el casco es la que más influye en la 
-estabilidad, aspecto que se analiza en la sección de integración física de este capítulo.
-%% PENDIENTE: añadir la frase final de la integración física.
-
-
-% La Figura~\ref{fig:fotos_integracion} muestra el hardware integrado en ambos vehículos. 
-%% PENDIENTE: descomentar cuando haya fotografías.
- 
-%% PENDIENTE: figura comentada hasta disponer de las fotografías.
-% --- Figura: fotografías de la integración ----------------------------
-% Una fotografía por vehículo con la electrónica montada, con números
-% sobre cada componente y leyenda en el pie o en el texto.
-% \begin{figure}[!htb]
-% \centering
-% \begin{subfigure}[t]{0.48\textwidth}
-%   \centering
-%   % \includegraphics[width=\textwidth]{figuras/foto_usv1.jpg}
-%   \fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering Fotografía pendiente: USV1}}
-%   \caption{USV1 (líder).}
-%   \label{fig:foto_usv1}
-% \end{subfigure}\hfill
-% \begin{subfigure}[t]{0.48\textwidth}
-%   \centering
-%   % \includegraphics[width=\textwidth]{figuras/foto_usv2.jpg}
-%   \fbox{\parbox[c][5cm][c]{0.9\textwidth}{\centering Fotografía pendiente: USV2}}
-%   \caption{USV2 (seguidor).}
-%   \label{fig:foto_usv2}
-% \end{subfigure}
-% \caption{Hardware embarcado integrado en los dos vehículos. %% PENDIENTE: añadir la leyenda de los números.
-% }
-% \label{fig:fotos_integracion}
-% \end{figure}
- 
+carga útil representa más de la mitad de la masa añadida en ambos vehículos, por lo que su ubicación en el casco 
+es la que más influye en la estabilidad, aspecto que se analiza en la Sección~\ref{sec:integracion_fisica}.
 
 
 % =====================================================================
@@ -718,8 +702,8 @@ de software de cada equipo.
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.8cm}|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Equipo} & \textbf{Base de software} & \textbf{Componentes principales} \\ \hline
-Estación base & Ubuntu 24.04~LTS y ROS~2 Jazzy & Coordinador de misión y generador de la ruta del seguidor (desarrollo propio); MAVROS para el USV2; rosbag2; herramientas de visualización de ROS~2; Mission Planner como estación de respaldo \\ \hline
-Jetson Orin Nano (USV1) & JetPack~7 (Ubuntu 24.04~LTS) y ROS~2 Jazzy & Agente micro-ROS; controlador de la cámara; detector de obstáculos (desarrollo propio) \\ \hline
+Estación base & Ubuntu 24.04~LTS y ROS~2 Jazzy & Coordinador de misión, que genera la ruta del seguidor, y receptor de las muestras de la cámara; MAVROS para el USV2; rosbag2; herramientas de visualización de ROS~2; Mission Planner como estación de respaldo \\ \hline
+Jetson Orin Nano (USV1) & JetPack~7 (Ubuntu 24.04~LTS) y ROS~2 Jazzy & Agente Micro~XRCE-DDS; controlador de la cámara; nodos de misión, de captura y de eco  \\ \hline
 Autopilotos (USV1 y USV2) & ArduPilot Rover 4.7.0 o posterior (firmware con DDS habilitado) & Navegación, control de bajo nivel y mecanismos de seguridad; interfaz DDS en el USV1 y MAVLink por Ethernet en el USV2 \\ \hline
 \end{tabularx}
 \end{table}
@@ -728,131 +712,210 @@ El reparto de tareas sigue la jerarquía de la Sección~\ref{subsec:arquitectura
 de cada vehículo, es decir, la estimación de estado, el seguimiento de la ruta y el gobierno de los propulsores, queda 
 a cargo de ArduPilot, que es la parte validada de la plataforma original \cite{iniesta2025}. El software desarrollado 
 en este proyecto se concentra en las tareas de alto nivel que el autopiloto no resuelve por sí solo: la coordinación 
-de la flota, la generación de la ruta del seguidor y la detección de obstáculos.
+de la flota, la generación de la ruta del seguidor, la ejecución de la misión del líder y la captura de imágenes.
  
 \FloatBarrier
  
 % ---------------------------------------------------------------------
-\subsection{Grafo de ROS 2}
+\subsection{Grafo de ROS~2}
 \label{subsec:grafo_ros2}
- 
-La Figura~\ref{fig:grafo_ros2} representa el grafo de ROS~2 del sistema: sus nodos, los tópicos por los
- que intercambian información y los servicios que emplean. Cada tópico se identifica por la información que 
- transporta y por su tipo de mensaje, todos ellos estándar de ROS~2, lo que permite que las herramientas de 
- registro y de visualización los interpreten sin desarrollo adicional. La información de cada vehículo se publica 
- bajo su propio espacio de nombres, \texttt{/usv1} y \texttt{/usv2}, de modo que el tráfico de ambos permanece 
- separado dentro de un mismo grafo.
 
- En la Figura~\ref{fig:grafo_ros2}, una flecha de un nodo a un tópico indica que el nodo publica en él y una flecha de un tópico a un 
- nodo, que el nodo se suscribe, y en el caso de los servicios, la flecha distingue al nodo cliente que realiza la petición del 
- nodo servidor que la atiende.
+La Tabla~\ref{tab:nodos_ros2} resume los nodos del grafo de ROS~2, el equipo en el que se ejecuta cada 
+uno y las interfaces con las que se comunican: tópicos, servicios y acciones. Salvo las del paquete propio 
+\texttt{usv\_interfaces}, que define la acción de la misión del líder y el mensaje de estado de la flota, 
+todas las interfaces son estándar de ROS~2, de ArduPilot o de MAVROS, lo que permite que las herramientas de 
+registro y de visualización las interpreten sin desarrollo adicional.
+
+El grafo se organiza en cuatro espacios de nombres. Las interfaces del autopiloto del USV1 conservan el 
+espacio \texttt{/ap} que les asigna ArduPilot; los nodos propios de la Jetson publican bajo \texttt{/usv1}; 
+MAVROS publica los datos del USV2 bajo \texttt{/usv2}, y el coordinador, bajo \texttt{/coordinador}. De este 
+modo, el tráfico de cada vehículo permanece separado dentro de un mismo grafo.
+
+\begin{table}[!htb]
+\centering
+\caption{Nodos del grafo de ROS~2 y sus interfaces principales.}
+\label{tab:nodos_ros2}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.5cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nodo} & \textbf{Función} & \textbf{Interfaces principales} \\ \hline
+\multicolumn{3}{|l|}{\textit{Jetson Orin Nano (USV1)}} \\ \hline
+Agente Micro~XRCE-DDS & Puente entre el autopiloto del USV1 y ROS~2 & Publica la posición, el estado y la batería del autopiloto (\texttt{/ap/...}), recibe las consignas de posicióny atiende el servicio de cambio de modo \\ \hline
+\texttt{realsense2\_camera} & Controlador de la cámara & Publica la imagen en color \\ \hline
+\texttt{mision\_usv1} & Ejecución de la misión del líder & Servidor de la acción \texttt{/usv1/mision}, envía las consignas de posición y solicita los cambios de modo al autopiloto, vigila \texttt{/coordinador/presencia} \\ \hline
+\texttt{camara\_usv1} & Captura y grabación de imágenes & Publica \texttt{/usv1/camara/muestra} y \texttt{/usv1/camara/estado}; servidor de \texttt{/usv1/camara/grabar} \\ \hline
+\texttt{eco\_usv1} & Medida de la latencia (M5) & Devuelve a la base los mensajes de medida \\ \hline
+\multicolumn{3}{|l|}{\textit{Estación base}} \\ \hline
+\texttt{coordinador} & Coordinación y supervisión de la flota & Cliente de \texttt{/usv1/mision}; se suscribe a la telemetría de ambos vehículos, publica \texttt{/coordinador/presencia} y \texttt{/coordinador/estado}, envía al USV2 las consignas y los cambios de modo a través de MAVROS \\ \hline
+MAVROS & Puente entre el autopiloto del USV2 y ROS~2 & Publica el estado y la posición del USV2 y atiende sus consignas y cambios de modo (\texttt{/usv2/mavros/...}) \\ \hline
+\texttt{receptor\_muestras} & Almacenamiento de las muestras de la cámara & Se suscribe a \texttt{/usv1/camara/muestra} \\ \hline
+rosbag2 & Registro de la misión & Se suscribe a los tópicos de ambos vehículos y del coordinador \\ \hline
+\end{tabularx}
+\end{table}
+
+El flujo principal del grafo, representado en la Figura~\ref{fig:grafo_ros2}, reproduce el esquema 
+líder--seguidor. El coordinador envía la ruta al nodo de misión como objetivo de la acción \texttt{/usv1/mision}, donde 
+el nodo la ejecuta enviando las consignas al autopiloto y devuelve como retroalimentación cada punto alcanzado, a 
+partir de la cual el coordinador habilita los puntos del USV2 y se los envía a través de MAVROS. En paralelo, el 
+coordinador publica cada 0,5~s un mensaje de presencia, con el que el nodo de misión vigila el enlace con la 
+estación base (Sección~\ref{sec:recuperacion}), y el estado de la flota, que reúne el modo y el avance de ambos 
+vehículos. El nodo de captura sigue el estado de la acción de la misión para iniciar y detener la grabación, y 
+publica las muestras de la cámara que guarda el receptor de la base. El coordinador se suscribe además a la 
+telemetría de ambos vehículos, a partir de la cual supervisa su estado. Por último, rosbag2 registra los tópicos 
+de ambos vehículos y del coordinador, mientras que el nodo de eco solo interviene en la medida de la latencia 
+descrita en la Sección~\ref{subsec:medicion_desempeno}, por lo que no se representa en la figura.
 
 \begin{figure}[!htb]
 \centering
-\includegraphics[width=\textwidth]{fig/diagrama_ros2.png}
-\caption{Grafo de ROS~2 del sistema multi-USV, con sus nodos, tópicos y servicios.}
+\includegraphics[width=0.9\textwidth]{fig/diagrama_ros2.png}
+\caption{Grafo de ROS~2 del sistema: nodos, tópicos, acción y grupos de interfaces principales.}
 \label{fig:grafo_ros2}
 \end{figure}
 
-El flujo principal del grafo reproduce el esquema líder--seguidor. La posición del USV1 alimenta al generador de 
-ruta, que publica las consignas de posición del USV2, y MAVROS las convierte en órdenes para su autopiloto. En 
-paralelo, el detector procesa las imágenes de la cámara y, ante un obstáculo, publica el aviso y solicita al 
-autopiloto del USV1 el cambio de modo; el coordinador recibe ese aviso y solicita el mismo cambio para detener al 
-USV2. Los tópicos de estado y de batería de ambos vehículos y las imágenes de registro los consumen el registro y 
-las herramientas de supervisión.
- 
  
 % ---------------------------------------------------------------------
 \subsection{Integración con los autopilotos}
 \label{subsec:integracion_autopilotos}
- 
-Cada vehículo se integra en el grafo por el camino descrito en la Sección~\ref{subsec:arquitectura_informacion}, y la 
-diferencia entre ambos determina también su modo de navegación.
- 
-En el USV1, la interfaz DDS del autopiloto se habilita en el puerto serie que lo une a la Jetson, donde el agente 
-micro-ROS publica su posición y su estado como tópicos de ROS~2 y ofrece servicios para cambiar el modo de navegación 
-\cite{albatati2026}. El USV1 navega en modo Auto: antes de la misión, su ruta se carga en el autopiloto como una 
-secuencia de \textit{waypoints}, de modo que el líder la recorre de forma autónoma sin depender de consignas en 
-tiempo real. Ante un obstáculo, el detector solicita al autopiloto el cambio a un modo de parada a través de la propia 
-interfaz DDS, sin intervención de la estación base, lo que reduce el tiempo de reacción del vehículo que abre camino.
- 
-En el USV2, la interfaz Ethernet del autopiloto se configura para enviar MAVLink sobre UDP a la estación base, donde 
-MAVROS lo traduce a ROS~2 bajo el espacio de nombres \texttt{/usv2}. El USV2 navega en modo Guided, que acepta consignas 
-de posición enviadas en tiempo real (Sección~\ref{subsec:mavlink_mavros}): el generador de la ruta del seguidor le 
-envía, a través de MAVROS, los puntos de la trayectoria ya recorrida por el líder, y el coordinador, la orden de parada 
-cuando recibe un aviso de obstáculo.
- 
-Por último, cada autopiloto recibe un identificador de sistema MAVLink distinto, lo que permite distinguir ambos 
-vehículos tanto en MAVROS como en la estación de respaldo.
+
+Cada vehículo se integra en el grafo de ROS~2 por el camino descrito en la Sección~4.1.2, pero ambos navegan en 
+el mismo modo. Los dos autopilotos operan en modo Guided, que acepta consignas de posición enviadas en tiempo 
+real (Sección~2.4.3). De este modo, la ruta de cada vehículo se gestiona desde ROS~2 y el autopiloto se limita 
+a alcanzar, con su propio controlador, el punto que recibe en cada momento.
+
+\paragraph{USV1.} El autopiloto ejecuta el firmware de ArduPilot Rover~4.7.2 generado con la interfaz 
+DDS (Sección~\ref{subsec:pila_software}). Esta interfaz se basa en el protocolo DDS-XRCE, pensado para 
+microcontroladores: el autopiloto actúa como cliente y un agente que se ejecuta en la Jetson, en este 
+caso el agente Micro~XRCE-DDS~2.4.3, traduce sus mensajes a DDS, de modo que los datos del autopiloto 
+aparecen en el grafo como tópicos y servicios de ROS~2 \cite{albatati2026}. Estas interfaces conservan el 
+espacio de nombres \texttt{/ap} que les asigna ArduPilot y permiten leer la posición y el estado del 
+vehículo, solicitar el cambio de modo y enviar consignas de posición.
+
+El enlace entre el autopiloto y la Jetson se establece por el puerto USB del autopiloto, que ArduPilot 
+gestiona como un puerto serie adicional (SERIAL8) y que se asigna a la interfaz DDS. Esta conexión 
+sustituye al enlace UART por el puerto TELEM2 planteado inicialmente. Como el agente pierde su sesión con 
+el autopiloto cada vez que este se reinicia o se desconecta, se 
+ejecuta bajo un supervisor que detecta cada conexión del puerto USB y arranca un agente nuevo, de modo 
+que el autopiloto encuentra siempre un agente sin sesiones previas. El supervisor, la comprobación previa de los 
+servicios y los reintentos en el cambio de modo responden a la tasa de respuesta a comandos (M1), que la 
+Prueba~1 de la Sección~\ref{subsec:pruebas_unitarias} verifica mediante ciclos de reinicio de cada autopiloto.
+
+La misión del líder la ejecuta el nodo de misión de la Jetson, que actúa como servidor de una acción de 
+ROS~2. El coordinador le envía la ruta como objetivo de la acción, y el nodo envía al autopiloto cada 
+punto como consigna de posición, comprueba con la posición del vehículo cuándo entra en el radio de 
+aceptación y pasa entonces al punto siguiente, informando al coordinador de cada punto alcanzado. Antes 
+de iniciar la misión, el nodo comprueba que los servicios del autopiloto responden mediante una 
+consulta sin efecto sobre el vehículo, y cada cambio de modo se solicita con reintentos hasta que el 
+autopiloto lo confirma en su estado. Mantener la ruta en el nodo de misión, en lugar de cargarla en 
+el autopiloto, permite que el coordinador inicie y siga la misión del líder desde ROS~2, sin depender 
+de la estación de respaldo para cargarla, y que ambos vehículos se gobiernen con el mismo modo de navegación.
+
+Para que los nodos de la Jetson y de la estación base formen un único grafo, el descubrimiento de DDS se 
+centraliza en un servidor de descubrimiento que se ejecuta en la estación base. Cada nodo se registra en 
+ese servidor, que le comunica los demás participantes, en lugar de anunciarse mediante mensajes de 
+multidifusión, lo que reduce el tráfico de descubrimiento sobre el enlace inalámbrico y evita depender 
+de la multidifusión a través de los radios.
+
+\paragraph{USV2.} La interfaz Ethernet del autopiloto se configura para enviar MAVLink sobre UDP al 
+puerto 14550 del equipo de la estación base, donde una instancia de MAVROS lo traduce a ROS~2 bajo 
+el espacio de nombres \texttt{/usv2} \cite{aliane2026}. Esta instancia se dirige al identificador de 
+sistema MAVLink del autopiloto del USV2, \texttt{MAV\_SYSID}~=~2, distinto del asignado al USV1, lo 
+que permite distinguir ambos vehículos tanto en MAVROS como en la estación de respaldo. A través de 
+MAVROS, el coordinador envía al USV2 los puntos de la ruta y las órdenes de cambio de modo, y confirma 
+cada cambio en el estado que publica el vehículo y en el acuse de recibo del comando (\texttt{COMMAND\_ACK}).
+
+\paragraph{Procedimiento de arranque.} Las dependencias entre estos elementos fijan el orden en que se 
+pone en marcha el sistema, recogido en la Tabla~\ref{tab:arranque}. El servidor de descubrimiento se 
+inicia en primer lugar, porque los demás nodos se registran en él, y el supervisor del agente, antes que 
+el autopiloto del USV1, para que este encuentre un agente disponible al arrancar. Las comprobaciones de 
+cada paso constituyen la verificación de enlaces y el autodiagnóstico de la preparación de la misión 
+(Figura~4.2a).
+
+\begin{table}[!htb]
+\centering
+\caption{Procedimiento de arranque del sistema multi-USV.}
+\label{tab:arranque}
+\small
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{0.6cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Paso} & \textbf{Equipo} & \textbf{Acción} & \textbf{Comprobación} \\ \hline
+1 & Estación base & Iniciar el servidor de descubrimiento & Servidor activo \\ \hline
+2 & Jetson (USV1) & Iniciar el supervisor del agente & Agente a la espera de la conexión del autopiloto \\ \hline
+3 & Autopiloto del USV1 & Encender el autopiloto & Tópicos \texttt{/ap} visibles en la base y respuesta a la consulta sin efecto \\ \hline
+4 & Estación base & Iniciar MAVROS del USV2 & Conexión con el autopiloto y acuse de recibo de un comando sin efecto \\ \hline
+5 & Jetson (USV1) & Iniciar la cámara, el nodo de captura y el nodo de misión & Imágenes publicadas y acción de misión disponible \\ \hline
+6 & Estación base & Iniciar el coordinador y el registro & Estado de la flota publicado y registro en curso \\ \hline
+\end{tabularx}
+\end{table}
  
 % ---------------------------------------------------------------------
 \subsection{Percepción y registro de datos}
 \label{subsec:percepcion_registro}
- 
-La cámara del USV1 se lee en ROS~2 mediante el paquete \texttt{usb\_cam}, disponible para Jazzy, que 
-admite el formato MJPEG de las cámaras USB y publica las imágenes comprimidas en JPEG \cite{usb_cam}. Esta 
-compresión mantiene el tráfico de imágenes dentro de lo estimado en la Tabla~\ref{tab:demanda_trafico}. 
-Sobre estas imágenes se ejecuta el detector de obstáculos, basado en redes neuronales del tipo YOLO, que 
-aprovecha la aceleración gráfica de la Jetson y cuya versión concreta se elige según el rendimiento obtenido 
-en ella. El Algoritmo~\ref{alg:percepcion} describe el funcionamiento del nodo de percepción.
- 
-% Traducción al español del entorno algorithmic (puede ir aquí o en el preámbulo)
-\floatname{algorithm}{Algoritmo}
-\algrenewcommand\algorithmicrequire{\textbf{Entrada:}}
-\algrenewcommand\algorithmicwhile{\textbf{mientras}}
-\algrenewcommand\algorithmicdo{\textbf{hacer}}
-\algrenewcommand\algorithmicif{\textbf{si}}
-\algrenewcommand\algorithmicthen{\textbf{entonces}}
-\algrenewcommand\algorithmicelse{\textbf{si no}}
-\algrenewtext{EndWhile}{\textbf{fin mientras}}
-\algrenewtext{EndIf}{\textbf{fin si}}
-\algrenewtext{ElsIf}[1]{\textbf{si no, si} #1 \textbf{entonces}}
- 
+
+La percepción del USV1 tiene como fin registrar el entorno a lo largo de la misión, de modo que cada 
+punto de muestreo quede documentado con imágenes ubicadas en el mapa. La cámara es una Intel RealSense 
+D455 \cite{realsense_d400}, que se conecta a la Jetson por USB~3 y se lee en ROS~2 mediante el 
+controlador \texttt{realsense2\_camera} del fabricante. Como el sistema solo necesita la imagen en 
+color, el controlador se configura para publicar únicamente esa imagen, con una resolución de 
+640~$\times$~480 píxeles, lo que reduce la carga de procesamiento y el volumen de datos; la medida de 
+profundidad de la cámara queda disponible para ampliaciones posteriores.
+
+Sobre esa imagen trabaja el nodo de captura, cuyo funcionamiento describe el Algoritmo~\ref{alg:percepcion}. 
+El nodo inicia la grabación de forma automática cuando el nodo de misión tiene una misión en ejecución y la 
+detiene al terminarla, sin intervención del operador, aunque también puede iniciarse y detenerse a petición 
+mediante un servicio. Durante la grabación, el nodo genera tres productos. El primero es el vídeo de la misión, 
+que se guarda en la Jetson. El segundo es una serie de capturas a 2~Hz, cada una con su instante de captura y 
+la posición del vehículo, que se guardan también en la Jetson junto con un registro de su validez y su 
+latencia. El tercero es una muestra reducida, comprimida en JPEG, que se envía a la estación base cada 20~s, 
+de modo que el operador comprueba durante la misión que la cámara funciona sin cargar el enlace con la 
+transmisión continua de imágenes.
+
 \begin{algorithm}[!htb]
-\caption{Percepción y captura de imágenes en el USV1.}
+\caption{Captura de imágenes en el USV1.}
 \label{alg:percepcion}
 \begin{algorithmic}[1]
-\Require imágenes de la cámara y posición del USV1
+\Require imagen en color de la cámara y posición del USV1
 \Statex \textbf{INICIO}
-\While{la misión está activa}
-    \State Adquirir una imagen y registrar su instante de captura
-    \State Detectar obstáculos en la zona de avance del vehículo
-    \If{se detecta un obstáculo}
-        \State Solicitar al autopiloto el cambio a modo Hold
-        \State Publicar el aviso de obstáculo con la posición y el instante de captura
-        \State Publicar la imagen asociada al obstáculo
-    \ElsIf{el vehículo está detenido por un obstáculo y no se detecta durante el tiempo de confirmación}
-        \State Solicitar al autopiloto el regreso al modo Auto y publicar el fin del aviso
-    \ElsIf{ha transcurrido el periodo de captura}
-        \State Publicar la imagen para el registro periódico
+\While{el nodo está activo}
+    \If{hay una misión en ejecución o se ha solicitado la grabación}
+        \State Añadir la imagen recibida al vídeo de la misión
+        \If{ha transcurrido el periodo de captura}
+            \State Guardar la imagen con su instante de captura y la posición del vehículo
+            \State Registrar su validez y su latencia de adquisición
+        \EndIf
+        \If{ha transcurrido el periodo de envío}
+            \State Publicar una muestra comprimida para la estación base
+        \EndIf
     \EndIf
 \EndWhile
 \Statex \textbf{FIN}
 \end{algorithmic}
 \end{algorithm}
- 
-El algoritmo atiende tres métricas. Las imágenes se publican de forma periódica con el periodo correspondiente a la 
-frecuencia de captura objetivo (M9), y de inmediato cuando se detecta un obstáculo, de modo que todo aviso queda 
-documentado con su imagen. Cada imagen conserva su instante de captura, a partir del cual se calcula la latencia de 
-adquisición (M3) como el tiempo transcurrido hasta su publicación en ROS~2; como ambos instantes se registran en la 
-Jetson, la medida no depende de la sincronización con otros equipos. Por último, la 
-publicación continua de los datos de cada sensor permite calcular su disponibilidad durante la misión (M2).
- 
-El registro de la misión se centraliza en la estación base, donde rosbag2 graba los tópicos de ambos vehículos, 
-incluidas las imágenes y los avisos, en un único archivo con una base de tiempo común. Este registro se complementa 
-con dos fuentes independientes de la red local: la telemetría que la estación de respaldo recibe por el enlace 
-RFD900x, que se conserva en su propio registro, y los registros internos de cada autopiloto. De este modo, una 
-pérdida temporal de la red local no interrumpe el registro de la posición ni del estado de los vehículos. Las 
-imágenes, que solo pueden transmitirse por la red local, pueden grabarse además en la Jetson cuando se requiera 
-conservarlas también durante esas interrupciones.
 
-La telemetría de RPM que exige la Tabla~\ref{tab:necesidades} se resuelve a partir de las salidas PWM que el 
-autopiloto envía a cada variador. La plataforma no dispone de sensores de giro en los propulsores, y la consigna 
-PWM determina el régimen de cada uno, por lo que se emplea como indicador de ese régimen. Estas salidas forman 
-parte de la telemetría MAVLink de ambos autopilotos, que la estación de respaldo recibe por el enlace RFD900x y 
-que, en el USV2, MAVROS publica además en ROS~2, y quedan guardadas en los registros internos de cada autopiloto. 
-Así, el régimen de los propulsores se transmite en tiempo real y queda registrado en los dos vehículos.
+El algoritmo atiende las tres métricas de la Prueba~2 de la Sección~3.4.1. La frecuencia de captura de 2~Hz 
+duplica el valor marginal de M9, de modo que la pérdida ocasional de una captura no compromete su cumplimiento. 
+Cada captura conserva su instante de captura, a partir del cual se calcula la latencia de adquisición (M3) 
+como el tiempo transcurrido hasta su recepción en el nodo; como ambos instantes se registran en la Jetson, 
+la medida no depende de la sincronización con otros equipos. Por último, el registro de validez de cada 
+captura, que descarta las imágenes negras, saturadas o uniformes, permite calcular la disponibilidad de la 
+cámara (M2), que se combina con la del receptor GNSS, la unidad inercial y la medida de batería de cada 
+vehículo, comprobadas cada segundo en la estación base.
 
+El registro de la misión se reparte entre la estación base y la Jetson. En la estación base, rosbag2 
+graba los tópicos de ambos vehículos, incluidas las muestras de la cámara, en un único archivo con una 
+base de tiempo común, mientras que el vídeo y las capturas completas permanecen en la Jetson y se descargan 
+a la base al terminar la misión. Este registro se complementa con dos fuentes independientes de la red 
+local: la telemetría que la estación de respaldo recibe por el enlace RFD900x, que se conserva en su propio 
+registro, y los registros internos de cada autopiloto. De este modo, una pérdida temporal de la red local 
+no interrumpe el registro de la posición ni del estado de los vehículos, y tampoco el de las imágenes, que 
+se guardan a bordo.
+
+La telemetría de RPM que exige la Tabla~\ref{tab:necesidades} se resuelve a partir de las salidas PWM 
+que el autopiloto envía a cada variador. La plataforma no dispone de sensores de giro en los propulsores, 
+y la consigna PWM determina el régimen de cada uno, por lo que se emplea como indicador de ese régimen. 
+Estas salidas forman parte de la telemetría MAVLink de ambos autopilotos, que la estación de respaldo 
+recibe por el enlace RFD900x y que, en el USV2, MAVROS publica además en ROS~2, y quedan guardadas en los 
+registros internos de cada autopiloto. Así, el régimen de los propulsores se transmite en tiempo real y 
+queda registrado en los dos vehículos.
 
 % =====================================================================
 % Sección 4.5 — Estrategia de navegación cooperativa
@@ -866,42 +929,42 @@ Así, el régimen de los propulsores se transmite en tiempo real y queda registr
 \label{sec:navegacion_cooperativa}
 
 Esta sección desarrolla la lógica con la que la estación base coordina a los dos vehículos durante la fase de 
-ejecución de la Figura~\ref{fig:flujo_ejecucion}. 
-
-Responde a la necesidad de coordinar dos USV mediante navegación por waypoints como primera demostración de 
-operación multivehículo (Tabla~\ref{tab:necesidades}) y a las métricas que la verifican en campo: el error de 
-trayectoria (M4), la latencia de comunicación (M5) y la tasa de éxito de misión (M6). Esta lógica reside en los 
-dos nodos de la estación base de la Figura~\ref{fig:grafo_ros2}, el coordinador de misión y el generador de ruta 
-del seguidor, mientras que el seguimiento de cada tramo lo resuelve el autopiloto de cada vehículo 
+ejecución de la Figura~\ref{fig:flujo_ejecucion}. Responde a la necesidad de coordinar dos USV mediante 
+navegación por waypoints como primera demostración de operación multivehículo (Tabla~\ref{tab:necesidades}) 
+y a las métricas que la verifican en campo: el error de trayectoria (M4), la latencia de comunicación (M5) y 
+la tasa de éxito de misión (M6). Esta lógica reside en el coordinador de la estación base, que genera además 
+la ruta del seguidor, y en el nodo de misión del USV1 (Figura~\ref{fig:grafo_ros2}), mientras que el 
+seguimiento de cada tramo lo resuelve el autopiloto de cada vehículo 
 (Sección~\ref{subsec:integracion_autopilotos}).
 
 % ---------------------------------------------------------------------
 \subsection{Planificación de la misión}
 \label{subsec:planificacion_mision}
 
-La misión se define en la preparación (Figura~\ref{fig:flujo_prep_cierre}a) como una lista ordenada de puntos de 
-muestreo en coordenadas geográficas, que el operador elabora sobre el mapa de la zona y que el coordinador lee 
-desde un archivo. Esa misma lista constituye la ruta del líder, que se carga en su autopiloto antes de la misión, y la del 
-seguidor, que la recorre con retraso. Así, ambos vehículos comparten la numeración de los puntos y cada punto 
-se muestrea dos veces en instantes distintos. Se denomina tramo al segmento recto entre dos puntos consecutivos, 
-que es la referencia sobre la que se calcula el error transversal (Sección~\ref{subsec:guiado_waypoints}). 
+La misión se define en la preparación (Figura~\ref{fig:flujo_prep_cierre}a) como una lista ordenada de puntos 
+de muestreo en coordenadas geográficas, que el operador elabora sobre el mapa de la zona y que el coordinador 
+lee desde un archivo. Esa misma lista constituye la ruta del líder, que el coordinador envía al nodo de misión 
+del USV1 al iniciar la ejecución, y la del seguidor, que la recorre con retraso. Así, ambos vehículos comparten 
+la numeración de los puntos y cada punto se muestrea dos veces en instantes distintos. Se denomina tramo al 
+segmento recto entre dos puntos consecutivos, que es la referencia sobre la que se calcula el error transversal 
+(Sección~\ref{subsec:guiado_waypoints}).
 
-Al final de la ruta del líder se añade un punto de espera, situado más allá del último punto de muestreo y fuera 
-de la ruta del seguidor. Este punto no forma parte de los ensayos de M6; su función es que el líder despeje el 
-último punto de muestreo antes de que el seguidor se dirija hacia él, de modo que ambos vehículos nunca coinciden 
-en un mismo punto.
+Al final de la ruta del líder se añade un punto de espera, situado más allá del último punto de muestreo y 
+fuera de la ruta del seguidor. Este punto no forma parte de los ensayos de M6; su función es que el líder 
+despeje el último punto de muestreo antes de que el seguidor se dirija hacia él, de modo que ambos vehículos 
+nunca coinciden en un mismo punto.
 
-La misión se completa con los parámetros de la Tabla~\ref{tab:parametros_mision}, comunes a ambos vehículos. El 
-más directamente ligado a las métricas es el radio de aceptación, que define cuándo se considera alcanzado un 
-punto \cite{jin2025}. Se fija en 2~m, del orden de la incertidumbre del receptor GNSS \cite{Cite29} y del 
-valor marginal de M4: un radio menor exige una precisión que el posicionamiento no garantiza y provoca maniobras 
-de corrección alrededor de cada punto, mientras que uno mayor resta representatividad al punto de muestreo. La 
-distancia entre puntos consecutivos se elige varias veces mayor que ese radio, para que cada tramo incluya un 
-recorrido recto en el que el vehículo se estabilice sobre la línea. La velocidad de crucero se fija en 1,0~m/s, 
-por debajo de la velocidad sostenida de 1,2 a 1,3~m/s que alcanza la plataforma, de modo que el autopiloto 
-dispone de margen de empuje para corregir el rumbo frente al viento o la corriente, y es la misma en ambos 
-vehículos para que el seguidor no alcance al líder por una diferencia de velocidad. Los demás parámetros se 
-justifican en las secciones siguientes.
+La misión se completa con los parámetros de la Tabla~\ref{tab:parametros_mision}, comunes a ambos vehículos. 
+El más directamente ligado a las métricas es el radio de aceptación, que define cuándo se considera alcanzado 
+un punto \cite{jin2025}. Se fija en 2~m, del orden de la incertidumbre del receptor GNSS \cite{Cite29} 
+y del valor marginal de M4: un radio menor exige una precisión que el posicionamiento no garantiza y provoca 
+maniobras de corrección alrededor de cada punto, mientras que uno mayor resta representatividad al punto de 
+muestreo. La distancia entre puntos consecutivos se elige varias veces mayor que ese radio, para que cada tramo 
+incluya un recorrido recto en el que el vehículo se estabilice sobre la línea. La velocidad de crucero se 
+fija en 1,0~m/s, por debajo de la velocidad sostenida de 1,2 a 1,3~m/s que alcanza la plataforma, de modo 
+que el autopiloto dispone de margen de empuje para corregir el rumbo frente al viento o la corriente, y es 
+la misma en ambos vehículos para que el seguidor no alcance al líder por una diferencia de velocidad. Los 
+demás parámetros se justifican en las secciones siguientes.
 
 \begin{table}[!htb]
 \centering
@@ -914,10 +977,8 @@ justifican en las secciones siguientes.
 Velocidad de crucero & 1,0~m/s en ambos USV & Inferior a la velocidad sostenida de la plataforma (Apéndice~\ref{ap:diagnostico}) e igual en ambos vehículos & M4, M6 \\ \hline
 Radio de aceptación & 2~m & Incertidumbre del GNSS y valor marginal de M4 & M4, M6 \\ \hline
 Distancia entre puntos & $\geq$10~m & Tramo recto suficiente para estabilizarse sobre la línea & M4 \\ \hline
-Retraso del seguidor & 1 tramo & El seguidor solo navega por zonas ya inspeccionadas & M6 \\ \hline
+Retraso del seguidor & 1 tramo & El seguidor solo navega por tramos ya recorridos por el líder & M6 \\ \hline
 Separación mínima & 10~m & Incertidumbre de ambos GNSS, frenado y retardo de coordinación & M5 \\ \hline
-Tiempo de confirmación & 3~s & Evita reanudar la marcha por una detección perdida & M6 \\ \hline
-Tiempo máximo de espera & 60~s & Un obstáculo persistente se gestiona como fallo & M10 \\ \hline
 \end{tabularx}
 \end{table}
 
@@ -925,27 +986,27 @@ Tiempo máximo de espera & 60~s & Un obstáculo persistente se gestiona como fal
 \subsection{Generación de la ruta del seguidor}
 \label{subsec:ruta_seguidor}
 
-El seguidor no recibe la ruta completa al inicio, sino punto a punto, a medida que el líder la inspecciona. 
-El generador de ruta compara la posición del USV1 con los puntos de la misión y, cada vez que el líder alcanza 
-un punto, habilita para el seguidor el punto anterior. De este modo, el USV2 solo se dirige a puntos que el 
-líder ya ha superado, con una separación mínima de un tramo. 
+El seguidor no recibe la ruta completa al inicio, sino punto a punto, a medida que el líder la recorre. El nodo 
+de misión del USV1 comunica al coordinador cada punto alcanzado como retroalimentación de la acción de la misión, 
+y el coordinador, cada vez que el líder alcanza un punto, habilita para el seguidor el punto anterior. De este 
+modo, el USV2 solo se dirige a puntos que el líder ya ha superado, con una separación mínima de un tramo.
 
-Cuando el USV2 alcanza su punto, el generador le envía el siguiente punto habilitado como consigna de posición 
-en modo Guided; si no hay ninguno, el USV2 permanece detenido en el punto alcanzado hasta que el líder avance. 
-Así, cualquier retraso o detención del líder se traslada al seguidor sin necesidad de órdenes adicionales, y el 
-último punto de muestreo se habilita cuando el líder alcanza el punto de espera.
+Cuando el USV2 alcanza su punto, el coordinador le envía el siguiente punto habilitado como consigna de 
+posición en modo Guided; si no hay ninguno, el USV2 permanece detenido en el punto alcanzado hasta que el 
+líder avance. Así, cualquier retraso o detención del líder se traslada al seguidor sin necesidad de órdenes 
+adicionales, y el último punto de muestreo se habilita cuando el líder alcanza el punto de espera.
 
-La separación de un tramo garantiza que el seguidor navegue por zonas ya inspeccionadas, pero no impide por sí 
-sola que se aproxime al líder, por ejemplo cuando este se detiene poco después de un punto. Por ello, el 
-coordinador vigila también la distancia entre ambos vehículos, calculada a partir de sus posiciones, y detiene 
-al USV2 en modo Hold si es menor que una separación mínima. La separación mínima, de 10~m, cubre la suma de las 
-incertidumbres de posición de los dos receptores, del orden de 2~m cada una, la distancia de frenado del seguidor 
-y la que recorre durante el retardo máximo admitido para la coordinación (M5), que a la velocidad de crucero 
-equivale a 1~m por cada segundo de retardo.
+La separación de un tramo garantiza que el seguidor navegue por tramos ya recorridos por el líder, pero no 
+impide por sí sola que se aproxime a él, por ejemplo cuando este se detiene poco después de un punto. Por 
+ello, el coordinador vigila también la distancia entre ambos vehículos, calculada a partir de sus posiciones, 
+y detiene al USV2 en modo Hold si es menor que una separación mínima. La separación mínima, de 10~m, 
+cubre la suma de las incertidumbres de posición de los dos receptores, del orden de 2~m cada una, la 
+distancia de frenado del seguidor y la que recorre durante el retardo máximo admitido para la 
+coordinación (M5), que a la velocidad de crucero equivale a 1~m por cada segundo de retardo.
 
-El Algoritmo~\ref{alg:coordinacion} reúne estas reglas con la detención ante obstáculos y la gestión de fallos, 
-en el orden de prioridad con que las evalúa el coordinador: primero los fallos, después las condiciones de 
-detención del seguidor y, por último, su avance normal.
+El Algoritmo~\ref{alg:coordinacion} reúne estas reglas con la gestión de fallos, en el orden de 
+prioridad con que las evalúa el coordinador: primero los fallos, después la separación entre ambos 
+vehículos y, por último, el avance normal del seguidor.
 
 \begin{algorithm}[!htb]
 \caption{Coordinación de la flota en la estación base.}
@@ -953,11 +1014,11 @@ detención del seguidor y, por último, su avance normal.
 \begin{algorithmic}[1]
 \Require ruta de la misión, posición y estado de ambos USV
 \Statex \textbf{INICIO}
-\State Asignar el modo Auto al USV1 y el modo Guided al USV2
+\State Enviar la ruta al nodo de misión del USV1 y asignar el modo Guided al USV2
 \While{el USV2 no ha completado la ruta}
     \If{se detecta un fallo en algún vehículo}
         \State Detener la flota y ejecutar la recuperación (Sección~\ref{sec:recuperacion})
-    \ElsIf{hay un aviso de obstáculo o la separación es insuficiente}
+    \ElsIf{la separación entre ambos vehículos es insuficiente}
         \State Solicitar el modo Hold al USV2
     \Else
         \State Devolver el USV2 al modo Guided si estaba detenido
@@ -974,75 +1035,72 @@ detención del seguidor y, por último, su avance normal.
 \end{algorithmic}
 \end{algorithm}
 
+\newpage
+
 Como resultado, el modo de cada autopiloto refleja en todo momento la situación de la misión. La 
-Tabla~\ref{tab:modos_mision} resume estas combinaciones y el nodo que solicita cada cambio, lo que permite al 
-operador interpretar el estado de la flota a partir de los modos que publican ambos vehículos.
+Tabla~\ref{tab:modos_mision} resume estas combinaciones y el nodo que solicita cada cambio, lo que permite 
+al operador interpretar el estado de la flota a partir de los modos que publican ambos vehículos.
 
 \begin{table}[!htb]
 \centering
 \caption{Modos de los autopilotos según la situación de la misión.}
 \label{tab:modos_mision}
 \small
-\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}p{2.5cm}|>{\raggedright\arraybackslash}X|}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.6cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}p{2.6cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Situación} & \textbf{USV1 (líder)} & \textbf{USV2 (seguidor)} & \textbf{Cambio solicitado por} \\ \hline
-Inicio de la ejecución & Auto & Guided & Coordinador \\ \hline
-Avance normal & Auto & Guided, en avance o en espera & -- \\ \hline
-Separación insuficiente & Auto & Hold & Coordinador \\ \hline
-Obstáculo detectado & Hold & Hold & Detector (USV1) y coordinador (USV2) \\ \hline
-Paso despejado & Auto & Guided & Detector (USV1) y coordinador (USV2) \\ \hline
-Fin de la ruta del líder & Hold, en el punto de espera & Guided & Autopiloto del USV1 \\ \hline
-Fallo en algún vehículo & Hold o acción de seguridad & Hold o acción de seguridad & Coordinador o autopiloto (Sección~\ref{sec:recuperacion}) \\ \hline
+Inicio de la ejecución & Guided & Guided & Nodo de misión (USV1) y coordinador (USV2) \\ \hline
+Avance normal & Guided & Guided, en avance o en espera & -- \\ \hline
+Separación insuficiente & Guided & Hold & Coordinador \\ \hline
+Fin de la ruta del líder & Guided, detenido en el punto de espera & Guided & -- \\ \hline
+Fallo en algún vehículo & Hold o acción de seguridad & Hold o acción de seguridad & Coordinador, nodo de misión o autopiloto (Sección~\ref{sec:recuperacion}) \\ \hline
 Cierre de la misión & RTL & RTL & Coordinador \\ \hline
 \end{tabularx}
 \end{table}
 
 % ---------------------------------------------------------------------
-\subsection{Detención y reanudación ante obstáculos}
-\label{subsec:detencion_obstaculos}
+\subsection{Detención y reanudación del seguidor}
+\label{subsec:detencion_seguidor}
 
-La detención ante un obstáculo se resuelve en dos niveles con distinta latencia. En el USV1, el detector solicita 
-el modo Hold directamente a su autopiloto (Algoritmo~\ref{alg:percepcion}), sin pasar por la estación base, por 
-lo que la reacción del líder no depende del enlace. El aviso llega después al coordinador, que solicita el mismo 
-modo al USV2. Esta segunda detención sí atraviesa el enlace, y su retardo, acotado por M5, no compromete la 
-seguridad del seguidor, que se encuentra al menos un tramo por detrás del obstáculo cuando recibe la orden.
+El seguidor se detiene en dos situaciones que no constituyen un fallo. La primera se produce cuando no 
+dispone de ningún punto habilitado: el USV2 permanece en modo Guided, detenido en el último punto alcanzado, 
+y reanuda la marcha en cuanto el líder habilita uno nuevo. La segunda se produce cuando la separación con el 
+líder es inferior a la mínima: el coordinador le solicita el modo Hold y, cuando la separación se recupera, le 
+devuelve el modo Guided y le reenvía su punto asignado. En ambos casos, la reanudación es automática y no 
+requiere la intervención del operador. Esta detención atraviesa el enlace, pero su retardo, acotado por M5, 
+no compromete la seguridad del seguidor, ya que la separación mínima incluye la distancia que recorre 
+durante ese tiempo.
 
-La reanudación es automática. El detector considera el paso despejado cuando deja de detectar el obstáculo 
-durante un tiempo de confirmación, que evita reanudar la marcha por una detección perdida en una sola imagen. 
-En ese momento devuelve el USV1 al modo Auto, en el que el autopiloto retoma la ruta desde el punto pendiente, 
-y publica el fin del aviso; al recibirlo, el coordinador devuelve el USV2 al modo Guided y le reenvía su punto 
-asignado. Si el obstáculo persiste más allá de un tiempo máximo de espera, la detención deja de tratarse como 
-una incidencia de la navegación y se gestiona como un fallo, con la flota detenida a la espera del operador 
-(Sección~\ref{sec:recuperacion}).
+La detención por fallo, en cambio, afecta a toda la flota y no se reanuda de forma automática, sino por 
+decisión del operador (Sección~\ref{sec:recuperacion}). La detención ante obstáculos no forma parte de este 
+diseño, ya que el sistema no detecta obstáculos (Sección~\ref{subsec:alcances_arquitectura}).
 
 % ---------------------------------------------------------------------
 \subsection{Medición del desempeño cooperativo}
 \label{subsec:medicion_desempeno}
 
 El diseño anterior determina cómo se obtienen en campo las métricas de la validación del sistema completo 
-(Sección~\ref{subsec:pruebas_sistema}), todas a partir del registro centralizado de la estación base 
-(Sección~\ref{subsec:percepcion_registro}). El error de trayectoria (M4) se calcula, para cada vehículo y cada muestra de la posición estimada por su 
-autopiloto, como la distancia perpendicular a la recta del tramo que recorre en ese instante 
-(Ecuación~\ref{eq:error_transversal}). Como ambos vehículos recorren los mismos tramos, el cálculo es idéntico para el líder y para el seguidor, y solo 
-se excluyen los intervalos en modo Hold, en los que el vehículo está detenido y no sigue ningún tramo.
+(Sección~\ref{subsec:pruebas_sistema}), todas a partir del registro de la misión 
+(Sección~\ref{subsec:percepcion_registro}). El error de trayectoria (M4) se calcula, para cada vehículo y cada 
+muestra de la posición estimada por su autopiloto, como la distancia perpendicular a la recta del tramo que 
+recorre en ese instante (Ecuación~\ref{eq:error_transversal}). Como ambos vehículos recorren los mismos tramos, 
+el cálculo es idéntico para el líder y para el seguidor, y solo se excluyen los intervalos en que el vehículo 
+está detenido y no sigue ningún tramo.
 
 La latencia de comunicación (M5) se estima como la mitad del tiempo de ida y vuelta de un mensaje entre la 
 estación base y cada vehículo, lo que evita depender de la sincronización de sus relojes. En el USV1, un nodo 
-auxiliar de la estación base envía cada segundo un mensaje con su instante de emisión, que la Jetson devuelve 
-de inmediato; este nodo solo se ejecuta durante las pruebas, por lo que no figura en el grafo de la 
-Figura~\ref{fig:grafo_ros2}. En el USV2, que carece de ordenador, se emplea el intercambio de mensajes de 
-sincronización temporal de MAVLink, en el que el autopiloto responde a cada mensaje enviado desde la estación base, 
-que MAVROS emite con la misma frecuencia de 1~Hz. Como complemento, el registro permite medir el tiempo de 
-reacción de la flota ante un obstáculo, desde 
-que el aviso llega a la estación base hasta que el USV2 confirma el modo Hold, con ambos instantes tomados con 
-el reloj de la base.
+auxiliar de la estación base, que solo se ejecuta durante las pruebas, envía cada segundo un mensaje con su 
+instante de emisión, que el nodo de eco de la Jetson devuelve de inmediato. En el USV2, que carece de ordenador, 
+se emplea el intercambio de mensajes de sincronización temporal de MAVLink, en el que el autopiloto responde a 
+cada mensaje enviado desde la estación base, que MAVROS emite con la misma frecuencia de 1~Hz.
 
 Por último, la tasa de éxito de misión (M6) se obtiene de los puntos que el coordinador registra como alcanzados 
 por cada vehículo, es decir, aquellos en cuyo radio de aceptación ha entrado y en los que se ha registrado el 
-evento de muestreo, con la posición y el instante de llegada en ambos vehículos y, en el USV1, la imagen 
-asociada. Al cierre de la misión, cada punto de muestreo alcanzado o no alcanzado se contabiliza como un ensayo,  
-sin incluir el punto de espera del líder, y la misión se evalúa frente a los criterios de éxito definidos en la 
-preparación (Figura~\ref{fig:flujo_prep_cierre}b).
+evento de muestreo, con la posición y el instante de llegada. En el USV1, las capturas de la cámara, que 
+conservan su instante y su posición, permiten además asociar imágenes a cada punto. Al cierre de la misión, 
+cada punto de muestreo alcanzado o no alcanzado se contabiliza como un ensayo, sin incluir el punto de 
+espera del líder, y la misión se evalúa frente a los criterios de éxito definidos en la preparación 
+(Figura~\ref{fig:flujo_prep_cierre}b).
 
 % =====================================================================
 % Sección 4.6 — Mecanismos de recuperación ante fallos
@@ -1053,22 +1111,57 @@ preparación (Figura~\ref{fig:flujo_prep_cierre}b).
 \section{Mecanismos de recuperación ante fallos}
 \label{sec:recuperacion}
 
-Esta sección desarrolla el subproceso de recuperación de la Figura~\ref{fig:flujo_ejecucion}, al que remiten tanto la ejecución de cada vehículo como el coordinador (Algoritmo~\ref{alg:coordinacion}). % AJUSTAR
-Responde a la necesidad de contar con mecanismos redundantes para recuperar la embarcación ante fallos (Tabla~\ref{tab:necesidades}), de importancia 5, y a la métrica que la verifica, el número de mecanismos de recuperación (M10), con un valor marginal de tres y un valor ideal de cuatro. El diseño aplica a la flota los mecanismos de seguridad descritos en la Sección~\ref{subsec:failsafe} y sigue un criterio común: ante cualquier fallo, la flota se detiene y la decisión de continuar corresponde al operador. Un vehículo solo actúa por sí mismo, regresando al punto de partida, cuando queda aislado de ambas estaciones o cuando su batería alcanza el umbral de descarga.
+Esta sección desarrolla el subproceso de recuperación de la Figura~\ref{fig:flujo_ejecucion}, al que remiten 
+tanto la ejecución de cada vehículo como el coordinador (Algoritmo~\ref{alg:coordinacion}). Responde a la 
+necesidad de contar con mecanismos redundantes para recuperar la embarcación ante fallos 
+(Tabla~\ref{tab:necesidades}), de importancia 5, y a la métrica que la verifica, el número de mecanismos de 
+recuperación (M10), con un valor marginal de tres y un valor ideal de cuatro. El diseño aplica a la flota los 
+mecanismos de seguridad y sigue un criterio común: ante cualquier fallo, la flota se detiene y la 
+decisión de continuar corresponde al operador. Un vehículo solo actúa por sí mismo, regresando al punto de 
+partida, cuando queda aislado de ambas estaciones, cuando pierde la 
+señal de la emisora de radiocontrol o cuando su batería alcanza el umbral de descarga.
 
 % ---------------------------------------------------------------------
 \subsection{Mecanismos del sistema}
 \label{subsec:mecanismos_sistema}
 
-El sistema dispone de cuatro mecanismos de recuperación, resumidos en la Tabla~\ref{tab:mecanismos_recuperacion}. Cada uno se apoya en un canal o en un elemento distinto, de modo que el fallo de uno no inutiliza a los demás.
+El sistema dispone de cuatro mecanismos de recuperación, resumidos en la Tabla~\ref{tab:mecanismos_recuperacion}. 
+Cada uno se apoya en un canal o en un elemento distinto, de modo que el fallo de uno no inutiliza a los demás.
 
-El primero es el enlace redundante con la estación de respaldo. El enlace RFD900x permanece activo en paralelo a la red local durante toda la misión (Sección~\ref{subsec:enlace_redundante}) y lleva la telemetría MAVLink de ambos vehículos a la estación de respaldo, desde la que el operador puede cambiar el modo de cualquiera de ellos. Así, la pérdida de la red local no supone la pérdida de la supervisión ni del mando de la flota. % AJUSTAR
+El primero es el enlace redundante con la estación de respaldo. El enlace RFD900x permanece activo en paralelo a 
+la red local durante toda la misión (Sección~\ref{subsec:enlace_redundante}) y lleva la telemetría MAVLink de 
+ambos vehículos a la estación de respaldo, desde la que el operador puede cambiar el modo de cualquiera de 
+ellos. Así, la pérdida de la red local no supone la pérdida de la supervisión ni del mando de la flota.
 
-El segundo son las acciones de seguridad del autopiloto, que vigila de forma continua su batería y la calidad de su estimación de posición y ejecuta una acción automática al detectar una condición anómala \cite{kumar2025} \cite{aliane2026}. Cuando la tensión de la batería de la carga útil baja del umbral de 21,0~V fijado en la Sección~\ref{subsec:presupuesto_potencia}, el vehículo regresa al punto de partida en modo RTL, porque la energía restante debe reservarse para el retorno. Ante una degradación del posicionamiento, en cambio, pasa a Hold, ya que con una posición poco fiable el retorno autónomo tampoco es seguro. En el USV2, el autopiloto vigila además la comunicación con las estaciones a partir de la telemetría MAVLink que recibe por los dos enlaces, desde MAVROS por la red local y desde la estación de respaldo por el RFD900x, y ejecuta RTL solo cuando deja de recibirla por ambos. % AJUSTAR
+El segundo son las acciones de seguridad del autopiloto, que vigila de forma continua su batería, la calidad 
+de su estimación de posición y la señal de la emisora, y ejecuta una acción automática al detectar una condición 
+anómala \cite{kumar2025} \cite{aliane2026}. Cuando la tensión de la batería de la carga útil baja del umbral de 21,0~V fijado 
+en la Sección~\ref{subsec:presupuesto_potencia}, el vehículo regresa al punto de partida en modo RTL, porque 
+la energía restante debe reservarse para el retorno. Ante una degradación del posicionamiento, en cambio, 
+pasa a Hold, ya que con una posición poco fiable el retorno autónomo tampoco es seguro. La pérdida de la 
+señal de la emisora provoca también el modo RTL, de modo que el vehículo no continúa fuera del alcance del 
+mando manual. En el USV2, el autopiloto vigila además la comunicación con las estaciones a partir de la 
+telemetría MAVLink que recibe por los dos enlaces, desde MAVROS por la red local y desde la estación de 
+respaldo por el RFD900x, y ejecuta RTL solo cuando deja de recibirla por ambos.
 
-El tercero es la supervisión que ejercen el coordinador y el ordenador a bordo. El coordinador vigila la llegada de los tópicos de ambos vehículos y, si deja de recibir los de uno de ellos, detiene al otro en modo Hold, de modo que la flota no continúa con un vehículo fuera de servicio. En el USV1, el enlace con la estación base no llega al autopiloto como telemetría MAVLink, sino a través del ordenador a bordo. Por ello, es la Jetson la que vigila la red local, mediante un mensaje periódico de presencia que publica el coordinador: si deja de recibirlo durante 5~s, solicita el modo Hold a su autopiloto y, si el enlace no se recupera en 30~s, el modo RTL. Durante ese intervalo, el operador conserva el mando del vehículo a través de la estación de respaldo. De este modo, ambos vehículos responden igual a la pérdida de comunicación, aunque en cada uno la resuelva un elemento distinto.
+El tercero es la supervisión que ejercen el coordinador y el ordenador a bordo. El coordinador vigila la 
+telemetría de ambos vehículos, la disponibilidad de la acción de la misión del USV1 y que el modo de cada 
+autopiloto coincida con el esperado, con una tolerancia de unos 6~s que evita falsas alarmas por retardos 
+puntuales del enlace. Si detecta un fallo en un vehículo, detiene al otro en modo Hold, de modo que la 
+flota no continúa con un vehículo fuera de servicio, pero no modifica el modo del vehículo que ha fallado, 
+para no interferir con la acción de seguridad que este haya iniciado. En el USV1, el enlace con la estación 
+base no llega al autopiloto como telemetría MAVLink, sino a través del ordenador a bordo. Por ello, es el 
+nodo de misión de la Jetson el que vigila la red local, mediante el mensaje de presencia que el coordinador 
+publica cada 0,5~s: si deja de recibirlo durante 5~s, solicita el modo Hold a su autopiloto y, si el enlace 
+no se recupera en 30~s, el modo RTL. Aunque el enlace se restablezca, el nodo no reanuda la misión por sí 
+mismo, y durante todo ese intervalo el operador conserva el mando del vehículo a través de la estación de 
+respaldo. De este modo, ambos vehículos responden igual a la pérdida de comunicación, aunque en cada uno 
+la resuelva un elemento distinto.
 
-El cuarto es la recuperación manual. Mediante un conmutador de la emisora de radiocontrol, el operador puede pasar el vehículo al modo Manual en cualquier momento, con prioridad sobre cualquier modo automático \cite{iniesta2025}. Es el último nivel de recuperación y el único que no depende de ningún elemento del sistema autónomo, por lo que cubre también los fallos del ordenador a bordo y de la estación base.
+El cuarto es la recuperación manual. Mediante un conmutador de la emisora de radiocontrol, el operador 
+puede pasar el vehículo al modo Manual en cualquier momento, con prioridad sobre cualquier modo automático 
+\cite{iniesta2025}. Es el último nivel de recuperación y el único que no depende de ningún elemento del 
+sistema autónomo, por lo que cubre también los fallos del ordenador a bordo y de la estación base.
 
 \begin{table}[!htb]
 \centering
@@ -1079,8 +1172,8 @@ El cuarto es la recuperación manual. Mediante un conmutador de la emisora de ra
 \hline
 \textbf{Mecanismo} & \textbf{Elemento que lo ejecuta} & \textbf{Fallos que cubre} \\ \hline
 Enlace redundante y estación de respaldo & RFD900x y Mission Planner & Pérdida de la red local \\ \hline
-Acciones de seguridad del autopiloto & Autopiloto de cada USV & Batería baja, degradación del posicionamiento y aislamiento del USV2 \\ \hline
-Supervisión del coordinador y del ordenador a bordo & Coordinador y Jetson del USV1 & Fallo de un vehículo, pérdida de la red local y aislamiento del USV1 \\ \hline
+Acciones de seguridad del autopiloto & Autopiloto de cada USV & Batería baja, degradación del posicionamiento, pérdida de la emisora y aislamiento del USV2 \\ \hline
+Supervisión del coordinador y del ordenador a bordo & Coordinador y nodo de misión del USV1 & Fallo de un vehículo, pérdida de la red local y aislamiento del USV1 \\ \hline
 Recuperación manual & Emisora de radiocontrol & Cualquier fallo, incluidos los del ordenador a bordo y la estación base \\ \hline
 \end{tabularx}
 \end{table}
@@ -1089,7 +1182,11 @@ Recuperación manual & Emisora de radiocontrol & Cualquier fallo, incluidos los 
 \subsection{Respuesta ante cada fallo}
 \label{subsec:respuesta_fallos}
 
-La Tabla~\ref{tab:respuesta_fallos} recoge la respuesta del sistema a cada fallo considerado, distinguiendo entre el vehículo afectado y el resto de la flota. Los fallos corresponden a los del concepto de operación (Sección~\ref{subsec:concepto_operacion}), es decir, la pérdida de un enlace, la falta de energía y la degradación del posicionamiento, a los que se añaden el fallo del ordenador a bordo y la persistencia de un obstáculo. % AJUSTAR
+La Tabla~\ref{tab:respuesta_fallos} recoge la respuesta del sistema a cada fallo considerado, distinguiendo 
+entre el vehículo afectado y el resto de la flota. Los fallos corresponden a los del concepto de operación 
+(Sección~\ref{subsec:concepto_operacion}), es decir, la pérdida de un enlace, la falta de energía y la 
+degradación del posicionamiento, a los que se añaden la pérdida de la señal de la emisora y el fallo del 
+ordenador a bordo.
 
 \begin{table}[!htb]
 \centering
@@ -1099,24 +1196,238 @@ La Tabla~\ref{tab:respuesta_fallos} recoge la respuesta del sistema a cada fallo
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.1cm}|>{\raggedright\arraybackslash}p{3.0cm}|>{\raggedright\arraybackslash}X|>{\raggedright\arraybackslash}p{2.8cm}|}
 \hline
 \textbf{Fallo} & \textbf{Detección} & \textbf{Vehículo afectado} & \textbf{Resto de la flota} \\ \hline
-Pérdida de la red local & Coordinador y, en el USV1, la Jetson & USV1: Hold y RTL tras 30~s. USV2: se detiene al alcanzar su punto & Hold \\ \hline
+Pérdida de la red local & Coordinador y, en el USV1, el nodo de misión & USV1: Hold y RTL tras 30~s. USV2: se detiene al alcanzar su punto & Hold \\ \hline
 Pérdida del enlace RFD900x & Estación de respaldo & Continúa la misión & Continúa; aviso al operador \\ \hline
-Pérdida de ambos enlaces & Jetson (USV1) y autopiloto (USV2) & RTL & Hold \\ \hline
+Pérdida de ambos enlaces & Nodo de misión (USV1) y autopiloto (USV2) & RTL & Hold \\ \hline
+Pérdida de la emisora & Autopiloto & RTL & Hold \\ \hline
 Batería baja & Autopiloto, con el medidor de potencia & RTL & Hold \\ \hline
 Degradación del posicionamiento & Autopiloto & Hold & Hold \\ \hline
-Fallo del ordenador a bordo del USV1 & Coordinador, por la pérdida de sus tópicos & Hold o RTL desde la estación de respaldo, o modo Manual & Hold \\ \hline
-Obstáculo persistente & Detector, tras el tiempo máximo de espera & Hold & Hold \\ \hline
+Fallo del ordenador a bordo del USV1 & Coordinador, por la pérdida de su telemetría & Se detiene en el último punto recibido; Hold o RTL desde la estación de respaldo, o modo Manual & Hold \\ \hline
 \end{tabularx}
 \end{table}
 
-La pérdida del enlace RFD900x es el único fallo que no detiene la flota, porque la misión se coordina por la red local y el enlace de respaldo solo se necesita cuando esta falla; basta con avisar al operador de que el sistema ha perdido su redundancia. En el resto de los casos, el coordinador detiene al vehículo que sigue operativo, porque el USV2 depende de la percepción del líder y continuar con un solo vehículo deja de ser una misión cooperativa.
+La pérdida del enlace RFD900x es el único fallo que no detiene la flota, porque la misión se coordina por la 
+red local y el enlace de respaldo solo se necesita cuando esta falla; basta con avisar al operador de que el 
+sistema ha perdido su redundancia. En el resto de los casos, el coordinador detiene al vehículo que sigue 
+operativo, porque el USV2 depende del avance del líder para recibir su ruta y continuar con un solo vehículo 
+deja de ser una misión cooperativa.
 
-El fallo del ordenador a bordo del USV1 muestra la necesidad de los mecanismos que no dependen del sistema autónomo. Si la Jetson deja de funcionar, el USV1 pierde a la vez la percepción y la conexión con la estación base, pero su autopiloto continúa en modo Auto, ya que no recibe ninguna orden de detención. El coordinador lo detecta por la desaparición de sus tópicos y detiene al USV2, mientras que el USV1 se recupera desde la estación de respaldo, que conserva su mando a través del RFD900x, o mediante el control manual. Un fallo del ordenador de la estación base se gestiona del mismo modo que la pérdida de la red local o, si también deja fuera de servicio a la estación de respaldo, que la pérdida de ambos enlaces.
+El fallo del ordenador a bordo del USV1 muestra la necesidad de los mecanismos que no dependen del sistema 
+autónomo. Si la Jetson deja de funcionar, el USV1 pierde a la vez la captura de imágenes y la conexión con 
+la estación base. Como navega en modo Guided, su autopiloto completa el último punto recibido y permanece 
+detenido en él, ya que no recibe nuevas consignas. El coordinador lo detecta por la desaparición de su 
+telemetría y detiene al USV2, mientras que el USV1 se recupera desde la estación de respaldo, que conserva 
+su mando a través del RFD900x, o mediante el control manual. Un fallo del ordenador de la estación base se 
+gestiona del mismo modo que la pérdida de la red local o, si también deja fuera de servicio a la estación 
+de respaldo, que la pérdida de ambos enlaces.
 
 % ---------------------------------------------------------------------
 \subsection{Reanudación y verificación}
 \label{subsec:reanudacion_fallos}
 
-A diferencia de la detención ante un obstáculo (Sección~\ref{subsec:detencion_obstaculos}), la reanudación tras un fallo no es automática. Una vez restablecida la condición, el operador decide desde la estación base entre reanudar la misión, en cuyo caso el coordinador devuelve a cada vehículo a su modo de ejecución y el seguidor recibe de nuevo su punto asignado; finalizarla, ordenando el retorno de la flota, o tomar el control manual del vehículo afectado. Si un vehículo ya ha ejecutado RTL, la misión solo puede finalizarse, y los puntos de muestreo que quedan sin alcanzar se contabilizan como no alcanzados en M6.
+A diferencia de la detención del seguidor por falta de separación (Sección~\ref{subsec:detencion_seguidor}), la 
+reanudación tras un fallo no es automática. Una vez restablecida la condición, el operador decide desde la 
+estación base entre reanudar la misión, en cuyo caso el coordinador devuelve a cada vehículo a su modo de 
+ejecución y el seguidor recibe de nuevo su punto asignado; finalizarla, ordenando el retorno de la flota, o 
+tomar el control manual del vehículo afectado. Si un vehículo ya ha ejecutado RTL, la misión solo puede 
+finalizarse, y los puntos de muestreo que quedan sin alcanzar se contabilizan como no alcanzados en M6.
 
-Con estos cuatro mecanismos, el diseño alcanza el valor ideal de M10. La Prueba~4 de la Sección~\ref{subsec:pruebas_unitarias} los verifica provocando, de uno en uno, los fallos de la Tabla~\ref{tab:respuesta_fallos} que pueden reproducirse de forma segura. Se desconectan por separado la red local y el RFD900x, después ambos a la vez, y se interrumpe la señal del receptor GNSS. En cada caso se comprueba que la supervisión se mantiene por los canales restantes o que se ejecuta la acción correspondiente. La acción de batería baja se comprueba elevando temporalmente el umbral por encima de la tensión de la batería, y la recuperación manual, conmutando la emisora durante una misión. % AJUSTAR
+Con estos cuatro mecanismos, el diseño alcanza el valor ideal de M10. La Prueba~4 de la Sección~\ref{subsec:pruebas_unitarias} los 
+verifica provocando, de uno en uno, los fallos de la Tabla~\ref{tab:respuesta_fallos} que pueden reproducirse 
+de forma segura. Se desconectan por separado la red local y el RFD900x, después ambos a la vez, se apaga la 
+emisora y se interrumpe la señal del receptor GNSS. En cada caso se comprueba que la supervisión se mantiene 
+por los canales restantes o que se ejecuta la acción correspondiente. La acción de batería baja se comprueba 
+elevando temporalmente el umbral por encima de la tensión de la batería, y la recuperación manual, conmutando 
+la emisora durante una misión.
+
+% =====================================================================
+% Sección 4.7 — Integración física en la embarcación
+% Figuras: cambia las rutas de \includegraphics por las de tus imágenes.
+% =====================================================================
+
+
+\section{Integración física en la embarcación}
+\label{sec:integracion_fisica}
+
+Esta sección describe cómo se instala en el casco el hardware definido en la 
+Sección~\ref{sec:hardware_embarcado}. Responde a la necesidad de que la integración del hardware nuevo 
+no comprometa la integridad física ni la estabilidad de la embarcación existente (Tabla~\ref{tab:necesidades}), 
+que se concreta en tres requisitos: no modificar la estructura, la flotabilidad ni los propulsores; no 
+comprometer el centro de gravedad, y mantener accesibles los conectores de los componentes nuevos. Las 
+métricas asociadas son la modificación del casco y la estabilidad (M11) y la accesibilidad de los 
+conectores (M12), mientras que la masa añadida (M7) ya se dimensionó en la Sección~\ref{subsec:masa_anadida}.
+
+% ---------------------------------------------------------------------
+\subsection{Distribución de los componentes por niveles}
+\label{subsec:distribucion_componentes}
+
+Los componentes se distribuyen en el casco en tres niveles superpuestos, que reproducen la jerarquía de 
+control de la Sección~4.1.2: cuanto más bajo es el nivel funcional de un componente, más baja es su posición 
+en la embarcación. La Tabla~\ref{tab:distribucion_niveles} resume esta distribución.
+
+\begin{table}[!htb]
+\centering
+\caption{Distribución de los componentes en el casco por niveles.}
+\label{tab:distribucion_niveles}
+\small
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{2.4cm}|>{\raggedright\arraybackslash}p{4.6cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Nivel} & \textbf{Componentes} & \textbf{Ubicación} \\ \hline
+Bajo nivel & Propulsores, baterías, conectores de potencia y reguladores & Parte inferior del casco, hacia los extremos \\ \hline
+Nivel medio & Autopiloto, conexión en paralelo de las baterías de propulsión, receptor GNSS y periféricos & Parte inferior de la zona central; el receptor GNSS, elevado sobre un mástil \\ \hline
+Alto nivel & Jetson Orin Nano, Bullet AC e inyector PoE (USV1); Bullet AC e inyector PoE (USV2) & Zona central, sobre el nivel medio y bajo la cubierta \\ \hline
+Percepción & Cámara RealSense D455 (USV1) & Exterior del casco, orientada hacia la dirección de avance \\ \hline
+\end{tabularx}
+\end{table}
+
+Esta disposición responde a tres criterios. En primer lugar, las baterías, que concentran la mayor 
+parte de la masa del vehículo y, en el caso de la batería de la carga útil, más de la mitad de la 
+masa añadida (Tabla~\ref{tab:presupuesto_masa}), ocupan la posición más baja, lo que mantiene bajo 
+el centro de gravedad y favorece la estabilidad. En segundo lugar, los elementos de potencia, 
+por los que circulan las corrientes más elevadas, se alejan del autopiloto y de su receptor GNSS, 
+ue además se eleva sobre un mástil para despejar su vista del cielo y separar su brújula de la 
+electrónica del casco, lo que reduce las perturbaciones magnéticas sobre ella, cuya recalibración 
+frecuente identificó el diagnóstico de la plataforma (Apéndice~\ref{ap:diagnostico}). Por 
+último, los equipos de alto nivel, que son los que se añaden en este proyecto y los que más 
+intervención requieren durante las pruebas, quedan en la parte superior, accesibles al retirar 
+la cubierta sin desmontar los niveles inferiores.
+
+La cámara se instala fuera del casco, ya que necesita un campo de visión libre en la dirección de 
+avance para registrar el entorno. Como la RealSense D455 carece de protección frente al agua, 
+su ubicación y su soporte deben resguardarla de las salpicaduras directas, y su operación queda 
+limitada a condiciones sin lluvia. Las antenas de los radios se montan igualmente por fuera de la 
+carcasa, a la altura definida en la Sección~\ref{sec:diseno_comunicaciones}. La Figura~\ref{fig:niveles_inferiores} 
+y la Figura~\ref{fig:niveles_superiores} muestran la distribución resultante en el USV1, desde el nivel más bajo 
+hasta los elementos instalados en el exterior.
+
+% --- Figura de los niveles: sustituye cada \fbox{...} por
+%     \includegraphics[width=\textwidth]{fig/NOMBRE} cuando tengas las fotos.
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[height=8.5cm,keepaspectratio]{fig/nivel_bajo.png}
+    \caption{Nivel bajo: propulsión, baterías y reguladores.}
+    \label{fig:nivel_bajo}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[height=8.5cm,keepaspectratio]{fig/nivel_medio.png}
+    \caption{Nivel medio: autopiloto y periféricos.}
+    \label{fig:nivel_medio}
+\end{subfigure}
+\caption{Niveles inferiores del USV1: bajo y medio.}
+\label{fig:niveles_inferiores}
+\end{figure}
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \fbox{\parbox[c][5.5cm][c]{0.92\textwidth}{\centering Foto por tomar:\\ nivel alto}}
+    \caption{Nivel alto: Jetson, Bullet AC e inyector PoE.}
+    \label{fig:nivel_alto}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \fbox{\parbox[c][5.5cm][c]{0.92\textwidth}{\centering Foto por tomar:\\ exterior}}
+    \caption{Exterior: cámara, antenas y mástil del GNSS.}
+    \label{fig:nivel_exterior}
+\end{subfigure}
+\caption{Niveles superiores del USV1: nivel alto y exterior.}
+\label{fig:niveles_superiores}
+\end{figure}
+
+El USV2 sigue la misma distribución, con la única diferencia de que su nivel alto aloja solo el Bullet AC y 
+su inyector PoE, ya que carece de ordenador a bordo y de cámara. Al compartir la disposición, la cubierta y 
+los puntos de fijación, los dos vehículos se integran y se mantienen con el mismo procedimiento, y cualquier 
+componente común puede intercambiarse entre ellos. Además, la ausencia de los equipos de percepción reduce 
+la masa situada en la parte superior del USV2, por lo que su estabilidad es, como mínimo, la del USV1.
+
+% ---------------------------------------------------------------------
+\subsection{Cubierta de protección}
+\label{subsec:cubierta}
+
+Para proteger los equipos de alto nivel se diseña una cubierta que cierra la zona central del casco, 
+entre las tapas de las baterías. La Figura~\ref{fig:cubierta_cad} muestra su modelo. La cubierta es 
+una placa que sigue el contorno del casco, con un pliegue transversal que se adapta al escalón de la 
+cubierta original, y se fabrica por impresión 3D en PLA, un material ligero y de fácil fabricación que 
+permite iterar el diseño con rapidez.
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/cubierta_cad1.png}
+    \caption{Vista isométrica.}
+    \label{fig:cubierta_cad_a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/cubierta_cad2.png}
+    \caption{Vista isométrica opuesta.}
+    \label{fig:cubierta_cad_b}
+\end{subfigure}
+\caption{Modelo de la cubierta de protección de la zona central.}
+\label{fig:cubierta_cad}
+\end{figure}
+
+La fijación es el aspecto del diseño que garantiza el cumplimiento de M11. Las pestañas laterales y la 
+delantera de la cubierta coinciden con orificios que el casco ya tenía, de modo que la pieza se atornilla 
+a ellos sin necesidad de taladrar, cortar ni pegar ningún elemento de la embarcación. Así, la integración 
+no altera la estructura ni la estanqueidad del casco, y la cubierta puede retirarse en cualquier momento 
+para devolver la embarcación a su estado original. La Figura~\ref{fig:cubierta_montada} muestra la cubierta 
+instalada en uno de los vehículos.
+\newpage
+\FloatBarrier
+
+\begin{figure}[!htb]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/piezas_3d_1.jpeg}
+    \caption{Vista isometrica.}
+    \label{fig:cubierta_montada_a}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/piezas_3d_2.jpeg}
+    \caption{Vista superior.}
+    \label{fig:cubierta_montada_b}
+\end{subfigure}
+\caption{Cubierta de protección instalada en el casco.}
+\label{fig:cubierta_montada}
+\end{figure}
+
+La cubierta cumple dos funciones adicionales. Por un lado, protege los equipos de alto nivel frente a las 
+salpicaduras, que constituyen el principal riesgo para la electrónica en una embarcación de este tamaño. 
+Por otro, el compartimento que cierra dispone de ventilación, necesaria para evacuar el calor de la Jetson,
+cuyo consumo alcanza los 25~W en su modo de máxima potencia (Sección~\ref{subsec:presupuesto_potencia}), de 
+modo que la protección frente al agua no compromete el funcionamiento del ordenador a bordo.
+
+% ---------------------------------------------------------------------
+\subsection{Estabilidad y accesibilidad}
+\label{subsec:estabilidad_accesibilidad}
+
+La estabilidad de la embarcación cargada se evalúa mediante la altura metacéntrica GM (Sección~2.3.1). Para 
+recalcularla, se parte de la embarcación vacía y se añaden la masa y la altura de cada componente, obtenidas 
+por pesaje en la Prueba~3 de la Sección~3.4.1 y por medición sobre el vehículo integrado. La distribución por 
+niveles favorece este resultado, ya que la batería de la carga útil, el componente añadido de mayor masa, se 
+sitúa en la parte baja del casco, mientras que los equipos de la parte superior son comparativamente ligeros. 
+Además, la masa total resultante, de unos 7,4~kg en el USV1, se mantiene dentro del margen de 10 a 12~kg que el 
+grupo recomienda no superar (Sección~\ref{subsec:masa_anadida}). El criterio de aceptación de la Prueba~2 de 
+la Sección~3.4.2 se concreta así en que la embarcación cargada conserve una altura metacéntrica positiva, 
+condición de estabilidad establecida en la Sección~2.3.1, sin que el casco haya sido modificado.
+
+La accesibilidad de los conectores (M12) se apoya en la misma distribución por niveles. Los conectores que 
+se manipulan con más frecuencia, como los de alimentación y datos de los equipos de alto nivel, quedan en la 
+parte superior y son accesibles al retirar la cubierta, una operación que solo requiere soltar sus tornillos 
+y que no se considera un desmontaje mayor. Los conectores de los niveles inferiores, que corresponden a la 
+plataforma original y apenas se manipulan durante las pruebas, conservan el acceso que ya tenían. Para 
+facilitar la inspección de la Prueba~3 de la Sección~3.4.1, cada cable se identifica con el número que le 
+asigna la Tabla~\ref{tab:lista_cables}, lo que permite comprobar el conexionado de cada vehículo frente al 
+esquema de diseño.

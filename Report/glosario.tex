@@ -1,59 +1,63 @@
 %% ---------------------------------------------------------------------------
-%% paNotation.tex
-%%
-%% Notation
-%%
-%% $Id: paNotation.tex,v 1.15 2004/03/30 05:55:59 alvarado Exp $
+%% glosario.tex -- Lista de abreviaciones
+%% Versión sin nomencl: no necesita makeindex ni paquetes adicionales.
 %% ---------------------------------------------------------------------------
 
-\cleardoublepage
-\renewcommand{\nomname}{Lista de abreviaciones}
-\markboth{\nomname}{\nomname}
-\renewcommand{\nompreamble}{\addcontentsline{toc}{chapter}{\nomname}%
-\setlength{\nomitemsep}{-\parsep}
-\setlength{\itemsep}{10ex}
-}
+\clearpage
+\phantomsection
+\chapter*{Lista de abreviaciones}
+\addcontentsline{toc}{chapter}{Lista de abreviaciones}
+\markboth{Lista de abreviaciones}{Lista de abreviaciones}
 
-%%
-% Símbolos en la notación general
-% (es posible poner la declaración en el texto
-%%
-
-\symg[t]{$\sys{\cdot}$}{Transformación realizada por un sistema}
-\symg[yscalar]{$y$}{Escalar.}
-\symg[zconjugado]{$\conj{z}$}{Complejo conjugado de $z$}
-\symg[rcomplexreal]{$\Re(z)$ o $z_{\Re}$}{Parte real del número complejo $z$}
-\symg[icompleximag]{$\Im(z)$ o $z_{\Im}$}{Parte imaginaria del número
-                                        complejo $z$}
-\symg[jimaginario]{$j$}{$j=\sqrt{-1}$}
-\symg[xvector]{$\vct{x}$}{Vector. \newline\hspace{1mm}%
-  $\vct{x}=\left[ x_1 \; x_2 \; \ldots \; x_n \right]^T =
-  \begin{bmatrix}
-    x_1 \\ x_2 \\ \vdots \\ x_n
-  \end{bmatrix}$}
-
-\symg[amatrix]{$\mat{A}$}{Matriz. \newline\hspace{1mm}%
-  $\mat{A} =
-  \begin{bmatrix}
-    a_{11} & a_{12} & \cdots & a_{1m}\\
-    a_{21} & a_{22} & \cdots & a_{2m}\\
-    \vdots & \vdots & \ddots & \vdots\\
-    a_{n1} & a_{n2} & \cdots & a_{nm}\\
-  \end{bmatrix}$}
-
-\symg[C]{$\setC$}{Conjunto de los números complejos.}
-
-%%
-% Algunas abreviaciones
-%%
-
-\syma{PCA}{Análisis de componentes principales}
-\syma{WSN}{Redes Inalámbricas de Sensores}
-\syma{ASM}{Modelos Activos de Forma}
-
-\printnomenclature[20mm]
-
-%%% Local Variables:
-%%% mode: latex
-%%% TeX-master: "paMain"
-%%% End:
+\begin{list}{}{%
+  \setlength{\labelwidth}{3.0cm}%
+  \setlength{\labelsep}{0.4cm}%
+  \setlength{\leftmargin}{3.4cm}%
+  \setlength{\itemsep}{0.3ex}%
+  \setlength{\parsep}{0pt}%
+  \setlength{\topsep}{0pt}%
+  \renewcommand{\makelabel}[1]{#1\hfill}}
+\item[ASV] Vehículo de superficie autónomo (\textit{Autonomous Surface Vehicle})
+\item[CNAF] Cuadro Nacional de Atribución de Frecuencias
+\item[DDS] Servicio de distribución de datos (\textit{Data Distribution Service})
+\item[DFS] Selección dinámica de frecuencia (\textit{Dynamic Frequency Selection})
+\item[EKF] Filtro de Kalman extendido (\textit{Extended Kalman Filter})
+\item[ESC] Variador electrónico de velocidad (\textit{Electronic Speed Controller})
+\item[GCS] Estación de control en tierra (\textit{Ground Control Station})
+\item[GM] Altura metacéntrica
+\item[GNSS] Sistema global de navegación por satélite (\textit{Global Navigation Satellite System})
+\item[GPS] Sistema de posicionamiento global (\textit{Global Positioning System})
+\item[GPU] Unidad de procesamiento gráfico (\textit{Graphics Processing Unit})
+\item[HAERA] Sistema robótico híbrido aéreo-acuático para muestreo, monitorización e intervención
+\item[I2C] Bus de comunicación entre circuitos integrados (\textit{Inter-Integrated Circuit})
+\item[ILOS] Guiado por línea de visión con acción integral (\textit{Integral Line-of-Sight})
+\item[IMU] Unidad de medición inercial (\textit{Inertial Measurement Unit})
+\item[IP] Protocolo de Internet (\textit{Internet Protocol}); en IP20 o IP67, grado de protección frente a sólidos y líquidos (\textit{Ingress Protection})
+\item[LIDAR] Detección y medición de distancias por luz (\textit{Light Detection and Ranging})
+\item[LiPo] Batería de polímero de litio
+\item[LOS] Guiado por línea de visión (\textit{Line-of-Sight})
+\item[MAVLink] Protocolo de comunicación para vehículos no tripulados (\textit{Micro Air Vehicle Link})
+\item[MAVROS] Paquete puente entre MAVLink y ROS
+\item[NED] Sistema de referencia Norte-Este-Abajo (\textit{North-East-Down})
+\item[PtMP] Topología punto a multipunto (\textit{Point-to-Multipoint})
+\item[P2P] Topología punto a punto (\textit{Point-to-Point})
+\item[p.i.r.e.] Potencia isótropa radiada equivalente
+\item[PLA] Ácido poliláctico, material de impresión 3D
+\item[PoE] Alimentación a través de Ethernet (\textit{Power over Ethernet})
+\item[PWM] Modulación por ancho de pulso (\textit{Pulse Width Modulation})
+\item[QoS] Calidad de servicio (\textit{Quality of Service})
+\item[RC] Radiocontrol
+\item[RGB] Modelo de color rojo, verde y azul (\textit{Red, Green, Blue})
+\item[RHCP] Polarización circular a derechas (\textit{Right-Hand Circular Polarization})
+\item[ROS] Sistema operativo para robots (\textit{Robot Operating System})
+\item[RPM] Revoluciones por minuto
+\item[RTK] Posicionamiento cinemático en tiempo real (\textit{Real-Time Kinematic})
+\item[RTL] Modo de retorno al punto de partida (\textit{Return To Launch})
+\item[RTT] Tiempo de ida y vuelta (\textit{Round-Trip Time})
+\item[UART] Transmisor-receptor asíncrono universal (\textit{Universal Asynchronous Receiver-Transmitter})
+\item[UDP] Protocolo de datagramas de usuario (\textit{User Datagram Protocol})
+\item[USB] Bus serie universal (\textit{Universal Serial Bus})
+\item[USV] Vehículo de superficie no tripulado (\textit{Unmanned Surface Vehicle})
+\item[WiFi] Red inalámbrica de área local basada en la norma IEEE 802.11
+\item[WPA2] Protocolo de seguridad de redes inalámbricas (\textit{Wi-Fi Protected Access 2})
+\end{list}

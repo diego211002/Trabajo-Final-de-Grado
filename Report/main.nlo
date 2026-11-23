@@ -1,12 +1,44 @@
-\nomenclatureentry{Gt\ $\sys {\cdot }$@[{$\sys {\cdot }$}]\begingroup Transformación realizada por un sistema\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Gyscalar\ $y$@[{$y$}]\begingroup Escalar.\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Gzconjugado\ $\conj {z}$@[{$\conj {z}$}]\begingroup Complejo conjugado de $z$\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Grcomplexreal\ $\Re (z)$ o $z_{\Re }$@[{$\Re (z)$ o $z_{\Re }$}]\begingroup Parte real del número complejo $z$\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Gicompleximag\ $\Im (z)$ o $z_{\Im }$@[{$\Im (z)$ o $z_{\Im }$}]\begingroup Parte imaginaria del número complejo $z$\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Gjimaginario\ $j$@[{$j$}]\begingroup $j=\sqrt {-1}$\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Gxvector\ $\vct {x}$@[{$\vct {x}$}]\begingroup Vector. \newline \hspace {1mm}$\vct {x}=\left [ x_1 \; x_2 \; \ldots \; x_n \right ]^T = \begin {bmatrix} x_1 \\ x_2 \\ \vdots \\ x_n \end {bmatrix}$\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{Gamatrix\ $\mat {A}$@[{$\mat {A}$}]\begingroup Matriz. \newline \hspace {1mm}$\mat {A} = \begin {bmatrix} a_{11} & a_{12} & \cdots & a_{1m}\\ a_{21} & a_{22} & \cdots & a_{2m}\\ \vdots & \vdots & \ddots & \vdots \\ a_{n1} & a_{n2} & \cdots & a_{nm}\\ \end {bmatrix}$\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{GC\ $\setC $@[{$\setC $}]\begingroup Conjunto de los números complejos.\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{APCA\ PCA@[{PCA}]\begingroup Análisis de componentes principales\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{AWSN\ WSN@[{WSN}]\begingroup Redes Inalámbricas de Sensores\nomeqref {0}|nompageref}{1}
-\nomenclatureentry{AASM\ ASM@[{ASM}]\begingroup Modelos Activos de Forma\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AASV\ ASV@[{ASV}]\begingroup Vehículo de superficie autónomo (\textit {Autonomous Surface Vehicle})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ACNAF\ CNAF@[{CNAF}]\begingroup Cuadro Nacional de Atribución de Frecuencias\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ADC-DC\ DC-DC@[{DC-DC}]\begingroup Convertidor de corriente continua a corriente continua\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ADDS\ DDS@[{DDS}]\begingroup Servicio de distribución de datos (\textit {Data Distribution Service})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ADFS\ DFS@[{DFS}]\begingroup Selección dinámica de frecuencia (\textit {Dynamic Frequency Selection})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AEKF\ EKF@[{EKF}]\begingroup Filtro de Kalman extendido (\textit {Extended Kalman Filter})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AESC\ ESC@[{ESC}]\begingroup Variador electrónico de velocidad (\textit {Electronic Speed Controller})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AGCS\ GCS@[{GCS}]\begingroup Estación de control en tierra (\textit {Ground Control Station})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AGM\ GM@[{GM}]\begingroup Altura metacéntrica\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AGNSS\ GNSS@[{GNSS}]\begingroup Sistema global de navegación por satélite (\textit {Global Navigation Satellite System})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AGPS\ GPS@[{GPS}]\begingroup Sistema de posicionamiento global (\textit {Global Positioning System})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AGPU\ GPU@[{GPU}]\begingroup Unidad de procesamiento gráfico (\textit {Graphics Processing Unit})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AHAERA\ HAERA@[{HAERA}]\begingroup Sistema robótico híbrido aéreo-acuático para muestreo, monitorización e intervención\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AI2C\ I2C@[{I2C}]\begingroup Bus de comunicación entre circuitos integrados (\textit {Inter-Integrated Circuit})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AILOS\ ILOS@[{ILOS}]\begingroup Guiado por línea de visión con acción integral (\textit {Integral Line-of-Sight})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AIMU\ IMU@[{IMU}]\begingroup Unidad de medición inercial (\textit {Inertial Measurement Unit})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AIP\ IP@[{IP}]\begingroup Protocolo de Internet (\textit {Internet Protocol}); en IP20 o IP67, grado de protección frente a sólidos y líquidos (\textit {Ingress Protection})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ALiDAR\ LiDAR@[{LiDAR}]\begingroup Detección y medición de distancias por luz (\textit {Light Detection and Ranging})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ALiPo\ LiPo@[{LiPo}]\begingroup Batería de polímero de litio\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ALOS\ LOS@[{LOS}]\begingroup Guiado por línea de visión (\textit {Line-of-Sight})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AMAVLink\ MAVLink@[{MAVLink}]\begingroup Protocolo de comunicación para vehículos no tripulados (\textit {Micro Air Vehicle Link})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AMAVROS\ MAVROS@[{MAVROS}]\begingroup Paquete puente entre MAVLink y ROS\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ANED\ NED@[{NED}]\begingroup Sistema de referencia Norte-Este-Abajo (\textit {North-East-Down})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AP2M, PtMP\ P2M, PtMP@[{P2M, PtMP}]\begingroup Topología punto a multipunto (\textit {Point-to-Multipoint})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AP2P\ P2P@[{P2P}]\begingroup Topología punto a punto (\textit {Point-to-Point})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{Ap.i.r.e.\ p.i.r.e.@[{p.i.r.e.}]\begingroup Potencia isótropa radiada equivalente\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{APLA\ PLA@[{PLA}]\begingroup Ácido poliláctico, material de impresión 3D\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{APoE\ PoE@[{PoE}]\begingroup Alimentación a través de Ethernet (\textit {Power over Ethernet})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{APWM\ PWM@[{PWM}]\begingroup Modulación por ancho de pulso (\textit {Pulse Width Modulation})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AQoS\ QoS@[{QoS}]\begingroup Calidad de servicio (\textit {Quality of Service})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARC\ RC@[{RC}]\begingroup Radiocontrol\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARGB\ RGB@[{RGB}]\begingroup Modelo de color rojo, verde y azul (\textit {Red, Green, Blue})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARHCP\ RHCP@[{RHCP}]\begingroup Polarización circular a derechas (\textit {Right-Hand Circular Polarization})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AROS\ ROS@[{ROS}]\begingroup Sistema operativo para robots (\textit {Robot Operating System})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARPM\ RPM@[{RPM}]\begingroup Revoluciones por minuto\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARTK\ RTK@[{RTK}]\begingroup Posicionamiento cinemático en tiempo real (\textit {Real-Time Kinematic})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARTL\ RTL@[{RTL}]\begingroup Modo de retorno al punto de partida (\textit {Return To Launch})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{ARTT\ RTT@[{RTT}]\begingroup Tiempo de ida y vuelta (\textit {Round-Trip Time})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AUART\ UART@[{UART}]\begingroup Transmisor-receptor asíncrono universal (\textit {Universal Asynchronous Receiver-Transmitter})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AUDP\ UDP@[{UDP}]\begingroup Protocolo de datagramas de usuario (\textit {User Datagram Protocol})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AUSB\ USB@[{USB}]\begingroup Bus serie universal (\textit {Universal Serial Bus})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AUSV\ USV@[{USV}]\begingroup Vehículo de superficie no tripulado (\textit {Unmanned Surface Vehicle})\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AWiFi\ WiFi@[{WiFi}]\begingroup Red inalámbrica de área local basada en la norma IEEE 802.11\nomeqref {0}|nompageref}{1}
+\nomenclatureentry{AWPA2\ WPA2@[{WPA2}]\begingroup Protocolo de seguridad de redes inalámbricas (\textit {Wi-Fi Protected Access 2})\nomeqref {0}|nompageref}{1}

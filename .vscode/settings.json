@@ -23,11 +23,16 @@
         "**/.git": true,
         "**/.svn": true,
         "**/.hg": true,
+        "**/.jj": true,
         "**/.DS_Store": true,
         "**/Thumbs.db": true,
         "**/c:\\Users\\Diego\\OneDrive - Estudiantes ITCR\\TEC\\Trabajo Final de Grado\\TFG Project\\main.aux": true,
         "**/c:\\Users\\Diego\\OneDrive - Estudiantes ITCR\\TEC\\Trabajo Final de Grado\\TFG Project\\main.log": true,
         "**/c:\\Users\\Diego\\OneDrive - Estudiantes ITCR\\TEC\\Trabajo Final de Grado\\TFG Project\\main.gz": true,
-        "**/c:\\Users\\Diego\\OneDrive - Estudiantes ITCR\\TEC\\Trabajo Final de Grado\\TFG Project\\main.out": true
+        "**/c:\\Users\\Diego\\OneDrive - Estudiantes ITCR\\TEC\\Trabajo Final de Grado\\TFG Project\\main.out": true,
+        "**/c:\\Users\\Diego\\Documents\\GitHub\\Trabajo-Final-de-Grado\\Report\\main.aux": true,
+        "**/c:\\Users\\Diego\\Documents\\GitHub\\Trabajo-Final-de-Grado\\Report\\main.log": true,
+        "**/c:\\Users\\Diego\\Documents\\GitHub\\Trabajo-Final-de-Grado\\Report\\main.gz": true,
+        "**/c:\\Users\\Diego\\Documents\\GitHub\\Trabajo-Final-de-Grado\\Report\\main.out": true
     }
 }
