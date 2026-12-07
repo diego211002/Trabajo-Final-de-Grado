@@ -8,28 +8,63 @@
 \chapter{Análisis económico}
 \label{cap:analisis_economico}
 
-El análisis económico del proyecto se plantea desde una perspectiva distinta a la de un producto comercial. El sistema multi-USV no se desarrolla para su venta ni produce ingresos directos, sino que corresponde a una investigación aplicada dentro de un grupo universitario, por lo que los indicadores financieros clásicos, como el valor actual neto, la tasa interna de retorno o el periodo de recuperación, no pueden aplicarse en su forma habitual, ya que todos ellos parten de un flujo de ingresos o de ahorros \cite{blank2018}. Esto no significa que el proyecto carezca de valor económico. En lugar de estimar un retorno financiero, el análisis identifica los recursos utilizados, cuantifica los costes directos, estima el coste de reposición del hardware y justifica el valor económico indirecto que el sistema aporta al grupo.
+El análisis económico del proyecto se plantea desde una perspectiva distinta a la de 
+un producto comercial. El sistema multi-USV no se desarrolla para su venta ni produce 
+ingresos directos, sino que corresponde a una investigación aplicada dentro de un grupo 
+universitario, por lo que los indicadores financieros clásicos, como el valor actual neto, 
+la tasa interna de retorno o el periodo de recuperación, no pueden aplicarse en su forma 
+habitual, ya que todos ellos parten de un flujo de ingresos o de ahorros \cite{blank2018}. 
+Esto no significa que el proyecto carezca de valor económico. En lugar de estimar un 
+retorno financiero, el análisis identifica los recursos utilizados, cuantifica los costes 
+directos, estima el coste de reposición del hardware y justifica el valor económico indirecto 
+que el sistema aporta al grupo.
 
 % ---------------------------------------------------------------------
 \section{Enfoque del análisis}
 \label{sec:enfoque_economico}
 
-Los costes se clasifican según su relación con el sistema \cite{pmi2021}. Son costes directos los que pueden atribuirse sin ambigüedad al sistema, como los componentes adquiridos, los materiales del prototipo y los consumibles de las pruebas. Son recursos institucionales los que el grupo ya poseía y comparte con otros proyectos, como el laboratorio, los vehículos de partida, los equipos de medición y los componentes de su inventario. Estos recursos no generan un gasto facturado al proyecto, pero sí tienen un valor económico, que se estima para reflejar el coste real de los recursos empleados.
+Los costes se clasifican según su relación con el sistema \cite{pmi2021}. Son costes directos 
+los que pueden atribuirse sin ambigüedad al sistema, como los componentes adquiridos, los 
+materiales del prototipo y los consumibles de las pruebas. Son recursos institucionales los 
+que el grupo ya poseía y comparte con otros proyectos, como el laboratorio, los vehículos de 
+partida, los equipos de medición y los componentes de su inventario. Estos recursos no generan 
+un gasto facturado al proyecto, pero sí tienen un valor económico, que se estima para reflejar 
+el coste real de los recursos empleados.
 
-Una parte importante del proyecto se apoya en infraestructura existente del grupo MACS: las dos plataformas Invader con su propulsión, la emisora de radiocontrol, varios componentes del sistema, el laboratorio y los equipos de banco. Además, todo el software empleado, como ROS~2, ArduPilot, MAVROS y Mission Planner, es de código abierto o de uso gratuito, por lo que no se generó ningún coste por licencias. Como consecuencia, buena parte del coste del proyecto queda absorbida por recursos previamente disponibles.
+Una parte importante del proyecto se apoya en infraestructura existente del grupo MACS: las 
+dos plataformas Invader con su propulsión, la emisora de radiocontrol, varios componentes del 
+sistema, el laboratorio y los equipos de banco. Además, todo el software empleado, como ROS~2, 
+ArduPilot, MAVROS y Mission Planner, es de código abierto o de uso gratuito, por lo que no se 
+generó ningún coste por licencias. Como consecuencia, buena parte del coste del proyecto queda 
+absorbida por recursos previamente disponibles.
 
-Los valores monetarios se expresan en euros, la moneda en la que se adquieren los componentes. Los precios de los componentes adquiridos corresponden a los de sus proveedores, y los de los componentes del inventario del grupo, a valores aproximados de reposición. Las partidas del presupuesto del anteproyecto, estimadas en colones, se convierten con un tipo de cambio de referencia de 1~\texteuro{}~$\approx$~487 colones, correspondiente al Banco Central de Costa Rica en noviembre de 2026. Los costes horarios, la tarifa de laboratorio y el precio de la energía proceden de valores de referencia internos del grupo.
+Los valores monetarios se expresan en euros, la moneda en la que se adquieren los componentes. 
+Los precios de los componentes adquiridos corresponden a los de sus proveedores, y los de los 
+componentes del inventario del grupo, a valores aproximados de reposición. Las partidas del 
+presupuesto del anteproyecto, estimadas en colones, se convierten con un tipo de cambio de 
+referencia de 1~\texteuro{}~$\approx$~487 colones, correspondiente al Banco Central de Costa 
+Rica en noviembre de 2026. Los costes horarios, la tarifa de laboratorio y el precio de la 
+energía proceden de valores de referencia internos del grupo.
 
 % ---------------------------------------------------------------------
 \section{Recurso humano}
 \label{sec:recurso_humano}
 
-El recurso principal del proyecto es la dedicación del estudiante, que desarrolla el trabajo durante 16 semanas con una dedicación media de unas 30~h semanales. La dedicación total es, por tanto,
+El recurso principal del proyecto es la dedicación del estudiante, que desarrolla el trabajo 
+durante 16 semanas con una dedicación media de unas 30~h semanales. La dedicación total es, por tanto,
+
 \begin{equation}
 H_{\mathrm{est}} = 16~\text{semanas} \cdot 30~\text{h/semana} = 480~\text{h}.
 \label{eq:horas_estudiante}
 \end{equation}
-Esta dedicación incluye el diagnóstico de la plataforma, el diseño, la integración del hardware y del software, las pruebas, el análisis de los datos y la redacción del informe. La dedicación no es uniforme a lo largo del proyecto, como muestra la Tabla~\ref{tab:distribucion_tiempo}, cuyas horas son aproximadas, ya que se estiman a partir del calendario del proyecto y no de un registro horario detallado. Las primeras semanas, dedicadas al diagnóstico de la plataforma y a la definición del sistema, requieren relativamente pocas horas, mientras que la integración del hardware y del software, las pruebas y el análisis de sus resultados concentran la mayor parte del trabajo en la segunda mitad.
+
+Esta dedicación incluye el diagnóstico de la plataforma, el diseño, la integración del hardware 
+y del software, las pruebas, el análisis de los datos y la redacción del informe. La dedicación no 
+es uniforme a lo largo del proyecto, como muestra la Tabla~\ref{tab:distribucion_tiempo}, cuyas horas 
+son aproximadas, ya que se estiman a partir del calendario del proyecto y no de un registro horario 
+detallado. Las primeras semanas, dedicadas al diagnóstico de la plataforma y a la definición del 
+sistema, requieren relativamente pocas horas, mientras que la integración del hardware y del software, 
+las pruebas y el análisis de sus resultados concentran la mayor parte del trabajo en la segunda mitad.
 
 \begin{table}[!htb]
 \centering
@@ -47,42 +82,77 @@ Semanas 13 a 16 & Pruebas de campo, análisis de resultados y redacción del inf
 \end{tabularx}
 \end{table}
 
-Al tratarse de una dedicación académica, no remunerada por el proyecto, el tiempo del estudiante no se convierte en coste monetario dentro del coste directo, aunque sí se reporta como el principal recurso utilizado. Lo mismo ocurre con la supervisión de los asesores, que acompañan el proyecto mediante reuniones de seguimiento, revisiones del diseño y apoyo en las pruebas, y que forma parte de su labor docente e investigadora. Ambos recursos se valoran en la Sección~\ref{sec:escenario_externo}, en un escenario en el que el desarrollo se contrata fuera del entorno académico.
+Al tratarse de una dedicación académica, no remunerada por el proyecto, el tiempo del 
+estudiante no se convierte en coste monetario dentro del coste directo, aunque sí se reporta 
+como el principal recurso utilizado. Lo mismo ocurre con la supervisión de los asesores, que 
+acompañan el proyecto mediante reuniones de seguimiento, revisiones del diseño y apoyo en las pruebas, 
+y que forma parte de su labor docente e investigadora. Ambos recursos se valoran en la 
+Sección~\ref{sec:escenario_externo}, en un escenario en el que el desarrollo se contrata fuera del 
+entorno académico.
 
 % ---------------------------------------------------------------------
 \section{Uso de los vehículos, el laboratorio y los equipos}
 \label{sec:uso_recursos}
 
-El proyecto utiliza las dos plataformas USV del grupo, el laboratorio y sus equipos de banco durante todo su desarrollo, y los vehículos en el agua durante las jornadas de pruebas de campo. Ni el laboratorio ni los vehículos tienen una tarifa interna asignada para este proyecto, por lo que se consideran recursos institucionales. Esto reduce el coste directo del proyecto, aunque debe reconocerse que se trata de activos de alto valor y disponibilidad limitada, cuyo uso se valora en la Sección~\ref{sec:escenario_externo}.
+El proyecto utiliza las dos plataformas USV del grupo, el laboratorio y sus equipos de banco durante 
+todo su desarrollo, y los vehículos en el agua durante las jornadas de pruebas de campo. Ni el 
+laboratorio ni los vehículos tienen una tarifa interna asignada para este proyecto, por lo que se 
+consideran recursos institucionales. Esto reduce el coste directo del proyecto, aunque debe reconocerse 
+que se trata de activos de alto valor y disponibilidad limitada, cuyo uso se valora en la 
+Sección~\ref{sec:escenario_externo}.
 
-Buena parte del trabajo se realiza, además, sin los vehículos en el agua. Las pruebas de banco de la Sección~\ref{subsec:pruebas_unitarias}, como la respuesta a comandos (M1) o la supervisión del enlace (M10), se ejecutan con los autopilotos, la Jetson y los radios sobre la mesa del laboratorio, lo que permite depurar el software y los procedimientos antes de las jornadas de campo. De este modo, el tiempo de uso de los vehículos en el agua y del personal que acompaña las pruebas se reserva para la validación del sistema, y no para su depuración.
+Buena parte del trabajo se realiza, además, sin los vehículos en el agua. Las pruebas de banco de 
+la Sección~\ref{subsec:pruebas_unitarias}, como la respuesta a comandos (M1) o la supervisión del 
+enlace (M10), se ejecutan con los autopilotos, la Jetson y los radios sobre la mesa del laboratorio, 
+lo que permite depurar el software y los procedimientos antes de las jornadas de campo. De este modo, 
+el tiempo de uso de los vehículos en el agua y del personal que acompaña las pruebas se reserva para la 
+validación del sistema, y no para su depuración.
 
 % ---------------------------------------------------------------------
 \section{Coste energético de las pruebas}
 \label{sec:coste_energetico}
 
-El consumo eléctrico de las pruebas procede de la carga de las baterías de los vehículos y de la alimentación del equipo de la estación base. Para estimarlo, se considera la potencia de la carga útil de cada vehículo obtenida en la Tabla~\ref{tab:presupuesto_potencia}, de 55,3~W en el USV1 y 23,6~W en el USV2, y una potencia de unos 73~W para la estación base, que reúne el portátil y el radio Rocket. Tomando la potencia de diseño, con su margen del 25~\%, la potencia total del sistema es
+El consumo eléctrico de las pruebas procede de la carga de las baterías de los vehículos y de la 
+alimentación del equipo de la estación base. Para estimarlo, se considera la potencia de la carga útil 
+de cada vehículo obtenida en la Tabla~\ref{tab:presupuesto_potencia}, de 55,3~W en el USV1 y 23,6~W en el 
+USV2, y una potencia de unos 73~W para la estación base, que reúne el portátil y el radio Rocket. Tomando 
+la potencia de diseño, con su margen del 25~\%, la potencia total del sistema es
+
 \begin{equation}
 P = 69{,}1 + 29{,}5 + 73 = 171{,}6~\text{W} = 0{,}1716~\text{kW}.
 \label{eq:potencia_pruebas}
 \end{equation}
-Se estima un tiempo de operación de unas 60~h en las pruebas de banco y de 20~h en las de campo, distribuidas en cinco jornadas de unas 4~h. La energía consumida se obtiene mediante
+
+Se estima un tiempo de operación de unas 60~h en las pruebas de banco y de 20~h en las de campo, 
+distribuidas en cinco jornadas de unas 4~h. La energía consumida se obtiene mediante
+
 \begin{equation}
 E = P\,t = 0{,}1716~\text{kW} \cdot 80~\text{h} = 13{,}73~\text{kWh}.
 \label{eq:energia_pruebas}
 \end{equation}
+
 Con un precio de referencia de 0,12~\texteuro/kWh, el coste energético resulta
+
 \begin{equation}
-C_{\mathrm{energía}} = 13{,}73~\text{kWh} \cdot 0{,}12~\tfrac{\text{\texteuro}}{\text{kWh}} \approx 1{,}65~\text{\texteuro}.
+C_\mathrm{energ\acute{\imath}a} = 13{,}73~\text{kWh} \cdot 0{,}12~\tfrac{\text{\texteuro}}{\text{kWh}} \approx 1{,}65~\text{\texteuro}.
 \label{eq:coste_energia}
 \end{equation}
-Este cálculo no incluye la energía de la propulsión, que solo se consume durante las jornadas de campo. Aun duplicando el resultado para tenerla en cuenta, el coste energético se mantiene en el orden de unos pocos euros, lo que muestra que es despreciable frente al del hardware y al valor del recurso humano.
+
+Este cálculo no incluye la energía de la propulsión, que solo se consume durante las jornadas 
+de campo. Aun duplicando el resultado para tenerla en cuenta, el coste energético se mantiene en el 
+orden de unos pocos euros, lo que muestra que es despreciable frente al del hardware y al valor del 
+recurso humano.
 
 % ---------------------------------------------------------------------
 \section{Coste de los componentes del sistema}
 \label{sec:costes_hardware}
 
-La Tabla~\ref{tab:bom_sistema} recoge la lista de materiales del sistema multi-USV, con la cantidad que requiere la flota completa de cada componente y su origen. Las cantidades se derivan de la arquitectura del Capítulo~\ref{cap:diseno}: cada vehículo lleva un autopiloto, un radio Bullet AC, una batería de la carga útil y su medidor de potencia; la estación base dispone de un único radio Rocket, y el enlace redundante emplea una pareja de radiomódems RFD900x por vehículo. Solo el USV1 incorpora el ordenador a bordo, su regulador y la cámara.
+La Tabla~\ref{tab:bom_sistema} recoge la lista de materiales del sistema multi-USV, con la cantidad que 
+requiere la flota completa de cada componente y su origen. Las cantidades se derivan de la arquitectura 
+del Capítulo~\ref{cap:diseno}: cada vehículo lleva un autopiloto, un radio Bullet AC, la batería de la 
+carga útil, formada por dos baterías en el USV1, y su medidor de potencia; la estación base dispone 
+de un único radio Rocket, y el enlace redundante emplea una pareja de radiomódems RFD900x por vehículo. 
+Solo el USV1 incorpora el ordenador a bordo, su regulador y la cámara.
 
 \begin{table}[!htb]
 \centering
@@ -99,21 +169,32 @@ Radio Ubiquiti Rocket Prism 5AC & 1 & 225,00 & 225,00 & Adquirido \\ \hline
 Cámara Intel RealSense D455 & 1 & 535,99 & 535,99 & Inventario \\ \hline
 Jetson Orin Nano Super Developer Kit & 1 & 465,22 & 465,22 & Adquirido \\ \hline
 Regulador reductor D42V110F18 (18~V, 8~A) & 1 & 48,50 & 48,50 & Adquirido \\ \hline
-Batería LiPo TATTU 6S & 2 & 190,00 & 380,00 & Inventario \\ \hline
+Batería LiPo Gens ace G-Tech 6S 2500~mAh & 3 & 61,99 & 185,97 & Inventario \\ \hline
 Medidor de potencia I2C-INA-BM & 2 & 13,99 & 27,98 & Inventario \\ \hline
 \multicolumn{3}{|r|}{Componentes adquiridos para el proyecto} & 1014,72 & \\ \hline
-\multicolumn{3}{|r|}{Componentes del inventario del grupo} & 2539,89 & \\ \hline
-\multicolumn{3}{|r|}{\textbf{Coste de reposición del hardware}} & \textbf{3554,61} & \\ \hline
+\multicolumn{3}{|r|}{Componentes del inventario del grupo} & 2345,86 & \\ \hline
+\multicolumn{3}{|r|}{\textbf{Coste de reposición del hardware}} & \textbf{3360,58} & \\ \hline
 \end{tabularx}
 \end{table}
 
-El hardware del sistema tiene un coste de reposición de 3554,61~\texteuro, de los que solo 1014,72~\texteuro, el 29~\%, corresponden a compras del proyecto: los dos radios Bullet AC, el radio Rocket, la Jetson y su regulador. El resto procede del inventario del grupo. Para el proyecto, estos componentes no suponen un gasto, pero forman parte del sistema y se dedican a él durante su desarrollo, por lo que su valor se incluye en el coste equivalente de la Sección~\ref{sec:coste_equivalente}. Este coste de reposición representa lo que costaría reconstruir el sistema si el grupo no dispusiera de inventario previo, sin incluir las plataformas de partida.
+El hardware del sistema tiene un coste de reposición de 3360,58~\texteuro, de los que solo 1014,72~\texteuro, 
+el 30~\%, corresponden a compras del proyecto, es decir,  es decir, los dos radios Bullet AC, el radio Rocket, 
+la Jetson y su regulador. El resto procede del inventario del grupo. Para el proyecto, estos componentes 
+no suponen un gasto, pero forman parte del sistema y se dedican a él durante su desarrollo, por lo que su 
+valor se incluye en el coste equivalente de la Sección~\ref{sec:coste_equivalente}. Este coste de reposición 
+representa lo que costaría reconstruir el sistema si el grupo no dispusiera de inventario previo, sin 
+incluir las plataformas de partida.
 
 % ---------------------------------------------------------------------
 \section{Presupuesto de desarrollo}
 \label{sec:presupuesto_desarrollo}
 
-Además del hardware, el desarrollo de un prototipo incluye costes que no forman parte de la lista de materiales, como los de las iteraciones del prototipo, los de las pruebas y los del uso de la infraestructura. Estos costes se estimaron en el presupuesto del anteproyecto, cuyas partidas recoge la Tabla~\ref{tab:presupuesto_desarrollo}. Su incertidumbre es propia de un desarrollo experimental: el número de iteraciones del prototipo y de repeticiones de las pruebas depende del comportamiento del sistema y no puede conocerse de antemano.
+Además del hardware, el desarrollo de un prototipo incluye costes que no forman parte de la lista 
+de materiales, como los de las iteraciones del prototipo, los de las pruebas y los del uso de la 
+infraestructura. Estos costes se estimaron en el presupuesto del anteproyecto, cuyas partidas recoge 
+la Tabla~\ref{tab:presupuesto_desarrollo}. Su incertidumbre es propia de un desarrollo experimental, 
+donde el número de iteraciones del prototipo y de repeticiones de las pruebas depende del comportamiento 
+del sistema y no puede conocerse de antemano.
 
 \begin{table}[!htb]
 \centering
@@ -135,13 +216,17 @@ Software & ROS~2, ArduPilot, MAVROS y Mission Planner & -- & 0,00 \\ \hline
 \end{tabularx}
 \end{table}
 
-Para cubrir la incertidumbre de estas estimaciones y la de posibles reemplazos de hardware durante las pruebas, el presupuesto incluye una contingencia del 10~\% sobre los costes directos, que se aplica en la Sección~\ref{sec:coste_equivalente}.
+Para cubrir la incertidumbre de estas estimaciones y la de posibles reemplazos de hardware 
+durante las pruebas, el presupuesto incluye una contingencia del 10~\% sobre los costes 
+directos, que se aplica en la Sección~\ref{sec:coste_equivalente}.
 
 % ---------------------------------------------------------------------
 \section{Resumen de costes y recursos}
 \label{sec:resumen_costes}
 
-La Tabla~\ref{tab:resumen_recursos} resume los costes y recursos utilizados durante el proyecto. Se separan los costes directos, que el proyecto paga, de los recursos aportados por el grupo y por la dedicación académica del estudiante y de los asesores.
+La Tabla~\ref{tab:resumen_recursos} resume los costes y recursos utilizados durante el proyecto. 
+Se separan los costes directos, que el proyecto paga, de los recursos aportados por el grupo y 
+por la dedicación académica del estudiante y de los asesores.
 
 \begin{table}[!htb]
 \centering
@@ -155,7 +240,7 @@ Componentes adquiridos & 4 tipos & 1014,72~\texteuro \\ \hline
 Prototipado & Global & 154,00~\texteuro \\ \hline
 Pruebas & Global & 190,56~\texteuro \\ \hline
 Energía de las pruebas & 13,73~kWh & 1,65~\texteuro \\ \hline
-Componentes del inventario del grupo & 5 tipos & 2539,89~\texteuro \\ \hline
+Componentes del inventario del grupo & 5 tipos & 2345,86~\texteuro \\ \hline
 Uso del laboratorio y de sus equipos & 16 semanas & 586,24~\texteuro \\ \hline
 Plataformas USV de partida & 2 vehículos & Recurso institucional \\ \hline
 Uso de los vehículos en el agua & 5 jornadas & Recurso institucional \\ \hline
@@ -168,9 +253,20 @@ Supervisión de los asesores & Seguimiento semanal & No monetizado \\ \hline
 \section{Coste de ampliación de la flota}
 \label{sec:coste_ampliacion}
 
-La flota de este proyecto es heterogénea porque la primera demostración de operación cooperativa solo necesita un vehículo con capacidad de percepción, lo que reduce el coste inicial del hardware y simplifica la integración (Sección~\ref{subsec:flota_heterogenea}). La evolución que el grupo prevé para la plataforma, sin embargo, es distinta: una flota con más vehículos, todos con el equipamiento del USV1, capaces de ejecutar su misión de forma autónoma en modo Auto, con sensores de percepción adicionales, como un LIDAR, y con la posibilidad de probar distintos tipos de misión a lo largo de la investigación. Esta sección estima el coste de esa evolución a partir de los precios de la Tabla~\ref{tab:bom_sistema}.
+La flota de este proyecto es heterogénea porque la primera demostración de operación cooperativa 
+solo necesita un vehículo con capacidad de percepción, lo que reduce el coste inicial del hardware 
+y simplifica la integración (Sección~\ref{subsec:flota_heterogenea}). La evolución que el grupo 
+prevé para la plataforma, sin embargo, es distinta: una flota con más vehículos, todos con el 
+equipamiento del USV1, capaces de ejecutar su misión de forma autónoma en modo Auto, con sensores 
+de percepción adicionales, como un LIDAR, y con la posibilidad de probar distintos tipos de 
+misión a lo largo de la investigación. Esta sección estima el coste de esa evolución a partir 
+de los precios de la Tabla~\ref{tab:bom_sistema}.
 
-La Tabla~\ref{tab:coste_vehiculo} desglosa el hardware de un vehículo completo, del tipo del USV1, y el de un LIDAR. Para este se toma como referencia el Livox Mid-360, el concepto de LIDAR más adecuado para operar sobre el agua de los evaluados en la Sección~\ref{sec:seleccion_concepto} por su protección IP67, con un precio aproximado de 749~USD, indicado en esa misma sección, que se convierte con un tipo de cambio de referencia de 1~\texteuro{}~$\approx$~1,17~USD.
+La Tabla~\ref{tab:coste_vehiculo} desglosa el hardware de un vehículo completo, del tipo del USV1, 
+y el de un LIDAR. Para este se toma como referencia el Livox Mid-360, el concepto de LIDAR más adecuado 
+para operar sobre el agua de los evaluados en la Sección~\ref{sec:seleccion_concepto} por su protección 
+IP67, con un precio aproximado de 749~USD, indicado en esa misma sección, que se convierte con un tipo 
+de cambio de referencia de 1~\texteuro{}~$\approx$~1,17~USD.
 
 \begin{table}[!htb]
 \centering
@@ -183,26 +279,36 @@ La Tabla~\ref{tab:coste_vehiculo} desglosa el hardware de un vehículo completo,
 Autopiloto Pixhawk 6X & 418,06 \\ \hline
 Radio Bullet AC & 138,00 \\ \hline
 Pareja de radiomódems RFD900x & 379,90 \\ \hline
-Batería de la carga útil y medidor de potencia & 203,99 \\ \hline
+Dos baterías de la carga útil y medidor de potencia & 137,97 \\ \hline
 Jetson Orin Nano y regulador & 513,72 \\ \hline
 Cámara RealSense D455 & 535,99 \\ \hline
-\textbf{Vehículo de tipo USV1} & $C_V = $~\textbf{2189,66} \\ \hline
+\textbf{Vehículo de tipo USV1} & $C_V = $~\textbf{2123,64} \\ \hline
 LIDAR Livox Mid-360 & $C_{\mathrm{LIDAR}} \approx$~640,17 \\ \hline
-\textbf{Vehículo de tipo USV1 con LIDAR} & \textbf{2829,83} \\ \hline
+\textbf{Vehículo de tipo USV1 con LIDAR} & \textbf{2763,81} \\ \hline
 \end{tabularx}
 \end{table}
 
-Como el radio Rocket de la estación base, de coste $C_B = 225$~\texteuro, admite varias estaciones en la topología en estrella, es común a toda la flota, y el coste del hardware de una flota de $N$ vehículos completos es
+Como el radio Rocket de la estación base, de coste $C_B = 225$~\texteuro, admite varias 
+estaciones en la topología en estrella, es común a toda la flota, y el coste del hardware de 
+una flota de $N$ vehículos completos es
+
 \begin{equation}
 C_{\mathrm{flota}}(N) = C_B + N\,\left(C_V + C_{\mathrm{LIDAR}}\right),
 \label{eq:coste_flota}
 \end{equation}
-donde $C_{\mathrm{LIDAR}} = 0$ si los vehículos no incorporan el LIDAR. A partir de la flota actual, el primer paso de esta evolución es convertir el USV2 en un vehículo completo, para lo que basta con añadirle el ordenador a bordo, su regulador y la cámara, ya que el resto de su hardware es común a ambos tipos de vehículo:
+
+donde $C_{\mathrm{LIDAR}} = 0$ si los vehículos no incorporan el LIDAR. A partir de la flota 
+actual, el primer paso de esta evolución es convertir el USV2 en un vehículo completo, para lo 
+que basta con añadirle el ordenador a bordo, su regulador, la cámara y la segunda batería de 
+la carga útil, ya que el resto de su hardware es común a ambos tipos de vehículo:
+
 \begin{equation}
-\Delta C_{\mathrm{conv}} = 465{,}22 + 48{,}50 + 535{,}99 = 1049{,}71~\text{\texteuro}.
+    \Delta C_{\text{conv}} = 465{,}22 + 48{,}50 + 535{,}99 + 61{,}99 = 1111{,}70~\text{\texteuro}.
 \label{eq:coste_conversion}
 \end{equation}
-La Tabla~\ref{tab:coste_flotas} aplica la Ecuación~\ref{eq:coste_flota} a flotas de dos a cuatro vehículos completos, con y sin LIDAR.
+
+La Tabla~\ref{tab:coste_flotas} aplica la Ecuación~\ref{eq:coste_flota} a flotas de dos a 
+cuatro vehículos completos, con y sin LIDAR.
 
 \begin{table}[!htb]
 \centering
@@ -212,26 +318,55 @@ La Tabla~\ref{tab:coste_flotas} aplica la Ecuación~\ref{eq:coste_flota} a flota
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\raggedleft\arraybackslash}p{3.0cm}|>{\raggedleft\arraybackslash}p{3.0cm}|}
 \hline
 \textbf{Flota} & \textbf{Sin LIDAR (\texteuro)} & \textbf{Con LIDAR (\texteuro)} \\ \hline
-Flota actual (USV1 y USV2) & 3554,61 & -- \\ \hline
-Dos vehículos completos & 4604,32 & 5884,66 \\ \hline
-Tres vehículos completos & 6793,98 & 8714,49 \\ \hline
-Cuatro vehículos completos & 8983,64 & 11\,544,32 \\ \hline
+Flota actual (USV1 y USV2) & 3360,58 & -- \\ \hline
+Dos vehículos completos & 4472,28 & 5752,62 \\ \hline
+Tres vehículos completos & 6595,92 & 8516,43 \\ \hline
+Cuatro vehículos completos & 8719,56 & 11\,280,24 \\ \hline
 \end{tabularx}
 \end{table}
 
-Así, convertir la flota actual en dos vehículos completos con LIDAR cuesta 2330,05~\texteuro, y cada vehículo que se añade después supone 2829,83~\texteuro{} en hardware, a los que se suma su plataforma. La ventaja económica de la arquitectura desarrollada es que esta evolución no exige rediseñarla. La topología en estrella incorpora nuevos vehículos con el mismo radio de la estación base. Con un ordenador a bordo en cada vehículo, la misión puede cargarse en el autopiloto y ejecutarse en modo Auto, de modo que cada vehículo completa su ruta sin depender de la estación base para cada punto, y la estación base se dedica a supervisar la flota y a coordinar misiones distintas. Por último, la masa añadida con el LIDAR, de unos 1,5~kg por vehículo, se mantiene muy por debajo del valor marginal de M7. De este modo, la inversión de este proyecto no se pierde al ampliar la flota, sino que constituye la base sobre la que se construye.
+Así, convertir la flota actual en dos vehículos completos con LIDAR cuesta 2392,04~\texteuro, 
+ y cada vehículo que se añade después supone 2763,81~\texteuro{} en hardware, a los que se suma
+su plataforma. La ventaja económica de la arquitectura desarrollada es que esta evolución no 
+exige rediseñarla. La topología en estrella incorpora nuevos vehículos con el mismo radio de 
+la estación base. Con un ordenador a bordo en cada vehículo, la misión puede cargarse en el 
+autopiloto y ejecutarse en modo Auto, de modo que cada vehículo completa su ruta sin depender 
+de la estación base para cada punto, y la estación base se dedica a supervisar la flota y a 
+coordinar misiones distintas. Por último, la masa añadida con el LIDAR, de unos 1,5~kg por 
+vehículo, se mantiene muy por debajo del valor marginal de M7. De este modo, la inversión de 
+este proyecto no se pierde al ampliar la flota, sino que constituye la base sobre la que se 
+construye.
 
 % ---------------------------------------------------------------------
 \section{Valor económico indirecto}
 \label{sec:valor_indirecto}
 
-El valor del proyecto no se limita a sus costes, sino que se extiende a lo que la plataforma permite hacer después. En un proyecto de investigación, este retorno no se mide en ingresos, sino en la capacidad de generar nuevo conocimiento, nuevos trabajos y nuevas fuentes de financiación, por lo que tiene, además de un valor científico, un peso económico indirecto para el grupo.
+El valor del proyecto no se limita a sus costes, sino que se extiende a lo que la plataforma 
+permite hacer después. En un proyecto de investigación, este retorno no se mide en ingresos, 
+sino en la capacidad de generar nuevo conocimiento, nuevos trabajos y nuevas fuentes de financiación, 
+por lo que tiene, además de un valor científico, un peso económico indirecto para el grupo.
 
-En primer lugar, el proyecto deja una plataforma reutilizable. Los dos vehículos integrados, los paquetes de ROS~2 desarrollados, los procedimientos de arranque y de prueba y la documentación del diseño permiten que los trabajos posteriores del grupo partan de un sistema multi-USV ya validado, sin repetir la integración del hardware, de las comunicaciones ni del software de coordinación. Esta integración ocupa la mayor parte de las 480~h de este proyecto, por lo que el ahorro de tiempo en los trabajos futuros es del mismo orden. Además, los componentes adquiridos, con un valor de 1014,72~\texteuro, no se consumen con el proyecto, sino que permanecen en el laboratorio como activos disponibles para otros desarrollos.
+En primer lugar, el proyecto deja una plataforma reutilizable. Los dos vehículos integrados, los 
+paquetes de ROS~2 desarrollados, los procedimientos de arranque y de prueba y la documentación del 
+diseño permiten que los trabajos posteriores del grupo partan de un sistema multi-USV ya validado, 
+sin repetir la integración del hardware, de las comunicaciones ni del software de coordinación. Esta 
+integración ocupa la mayor parte de las 480~h de este proyecto, por lo que el ahorro de tiempo en los 
+trabajos futuros es del mismo orden. Además, los componentes adquiridos, con un valor de 1014,72~\texteuro, 
+no se consumen con el proyecto, sino que permanecen en el laboratorio como activos disponibles para 
+otros desarrollos.
 
-En segundo lugar, el proyecto es una base para la producción científica. La validación en campo de una flota heterogénea coordinada desde ROS~2, con los datos de navegación, comunicaciones e imágenes que registra en condiciones reales, puede dar lugar a artículos en congresos y revistas y a conjuntos de datos reutilizables por otros grupos. Aunque una publicación no representa un ingreso directo, aumenta la visibilidad del grupo, refuerza su posición en la robótica marina y respalda sus solicitudes de financiación en convocatorias competitivas y en proyectos con terceros, que es la vía por la que la investigación del grupo obtiene recursos económicos.
+En segundo lugar, el proyecto es una base para la producción científica. La validación en campo 
+de una flota heterogénea coordinada desde ROS~2, con los datos de navegación, comunicaciones e imágenes 
+que registra en condiciones reales, puede dar lugar a artículos en congresos y revistas y a conjuntos de 
+datos reutilizables por otros grupos. Aunque una publicación no representa un ingreso directo, aumenta 
+la visibilidad del grupo, refuerza su posición en la robótica marina y respalda sus solicitudes de 
+financiación en convocatorias competitivas y en proyectos con terceros, que es la vía por la que la 
+investigación del grupo obtiene recursos económicos.
 
-En tercer lugar, el sistema está diseñado para ampliarse más allá de lo que este proyecto valida. La Tabla~\ref{tab:lineas_ampliacion} recoge las líneas de ampliación que la arquitectura ya admite, cada una de las cuales puede desarrollarse como un trabajo final de grado o de máster o como una publicación independiente a partir de esta plataforma.
+En tercer lugar, el sistema está diseñado para ampliarse más allá de lo que este proyecto valida. 
+La Tabla~\ref{tab:lineas_ampliacion} recoge las líneas de ampliación que la arquitectura ya admite, 
+cada una de las cuales puede desarrollarse como un trabajo final de grado o de máster o como una 
+publicación independiente a partir de esta plataforma.
 
 \begin{table}[!htb]
 \centering
@@ -241,7 +376,7 @@ En tercer lugar, el sistema está diseñado para ampliarse más allá de lo que 
 \begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}X|}
 \hline
 \textbf{Línea} & \textbf{Base que ofrece el proyecto} \\ \hline
-Flotas de más vehículos completos & Topología en estrella y coordinación centralizada, con un coste de 2189,66~\texteuro{} en hardware por vehículo de tipo USV1 \\ \hline
+Flotas de más vehículos completos & Topología en estrella y coordinación centralizada, con un coste de 2123,64~\texteuro{} en hardware por vehículo de tipo USV1 \\ \hline
 Misiones autónomas en modo Auto & Ordenador a bordo en cada vehículo, que permite cargar la misión en el autopiloto y ejecutarla sin depender de la estación base para cada punto \\ \hline
 Percepción con LIDAR & Ordenador a bordo con capacidad para procesar la información del sensor, necesidad de incorporar un LIDAR recogida en la Tabla~3.1 y un coste de unos 640~\texteuro{} por vehículo \\ \hline
 Detección y evitación de obstáculos & Ordenador a bordo con aceleración gráfica y cámara con medida de profundidad \\ \hline
@@ -252,74 +387,125 @@ Muestreo de calidad del agua & Registro georreferenciado de los puntos de muestr
 \end{tabularx}
 \end{table}
 
-Por último, los mecanismos de recuperación del sistema (Sección~\ref{sec:recuperacion}) protegen activos de valor elevado. Cada vehículo integrado supone más de 1000~\texteuro{} solo en el hardware añadido, a los que se suma el de la plataforma de partida, y su pérdida en el agua obligaría a reponerlos. Reducir ese riesgo mediante la supervisión, las acciones de seguridad y la recuperación manual tiene, por tanto, también un valor económico. A ello se suma el valor formativo e institucional del proyecto, que forma a un estudiante en robótica marina, fortalece la colaboración entre el Instituto Tecnológico de Costa Rica y la Universidad de Sevilla y da continuidad a la línea de investigación HAERA del grupo.
+Por último, los mecanismos de recuperación del sistema (Sección~\ref{sec:recuperacion}) protegen 
+activos de valor elevado. Cada vehículo integrado supone más de 1000~\texteuro{} solo en el hardware 
+añadido, a los que se suma el de la plataforma de partida, y su pérdida en el agua obligaría a 
+reponerlos. Reducir ese riesgo mediante la supervisión, las acciones de seguridad y la recuperación 
+manual tiene, por tanto, también un valor económico. A ello se suma el valor formativo e institucional 
+del proyecto, que forma a un estudiante en robótica marina, fortalece la colaboración entre el 
+Instituto Tecnológico de Costa Rica y la Universidad de Sevilla y da continuidad a la línea de investigación 
+HAERA del grupo.
 
 % ---------------------------------------------------------------------
 \section{Coste final equivalente del proyecto}
 \label{sec:coste_equivalente}
 
-El coste directo del proyecto es el que se paga para desarrollarlo, es decir, los componentes adquiridos, el prototipado, las pruebas y la energía:
+El coste directo del proyecto es el que se paga para desarrollarlo, es decir, los componentes adquiridos, 
+el prototipado, las pruebas y la energía:
+
 \begin{equation}
-C_{\mathrm{directo}} = C_{\mathrm{compras}} + C_{\mathrm{prototipado}} + C_{\mathrm{pruebas}} + C_{\mathrm{energía}},
+C_{\mathrm{directo}} = C_{\mathrm{compras}} + C_{\mathrm{prototipado}} + C_{\mathrm{pruebas}} + C_\mathrm{energ\acute{\imath}a},
 \label{eq:coste_directo}
 \end{equation}
+
 \begin{equation}
 C_{\mathrm{directo}} = 1014{,}72 + 154{,}00 + 190{,}56 + 1{,}65 = 1360{,}93~\text{\texteuro}.
 \end{equation}
+
 Con la contingencia del 10~\%, el presupuesto directo del proyecto asciende a
+
 \begin{equation}
 C_{\mathrm{presupuesto}} = 1{,}10 \cdot C_{\mathrm{directo}} = 1497{,}02~\text{\texteuro}.
 \label{eq:presupuesto_directo}
 \end{equation}
-Este valor representa el desembolso del proyecto, sin incluir la dedicación académica del estudiante y de los asesores ni el uso de los recursos del grupo.
 
-Para reflejar el valor económico de todos los recursos materiales utilizados, el coste equivalente añade al coste directo el de los componentes del inventario y el del uso de la infraestructura:
+Este valor representa el desembolso del proyecto, sin incluir la dedicación académica del estudiante 
+y de los asesores ni el uso de los recursos del grupo.
+
+Para reflejar el valor económico de todos los recursos materiales utilizados, el coste equivalente 
+añade al coste directo el de los componentes del inventario y el del uso de la infraestructura:
+
 \begin{equation}
 C_{\mathrm{equivalente}} = C_{\mathrm{directo}} + C_{\mathrm{inventario}} + C_{\mathrm{infraestructura}},
 \label{eq:coste_equivalente}
 \end{equation}
+
 \begin{equation}
-C_{\mathrm{equivalente}} = 1360{,}93 + 2539{,}89 + 586{,}24 = 4487{,}06~\text{\texteuro}.
+    C_{\text{equivalente}} = 1360{,}93 + 2345{,}86 + 586{,}24 = 4293{,}03~\text{€}.
 \end{equation}
-De esta forma, aunque el coste directo del proyecto es reducido gracias al aprovechamiento de los recursos del grupo, el valor de los recursos materiales que utiliza asciende a unos 4490~\texteuro, más del triple.
+
+De esta forma, aunque el coste directo del proyecto es reducido gracias al aprovechamiento de los 
+recursos del grupo, el valor de los recursos materiales que utiliza asciende a unos 4293~\texteuro, 
+más del triple.
 
 % ---------------------------------------------------------------------
 \section{Coste en un escenario sin recursos institucionales}
 \label{sec:escenario_externo}
 
-Para estimar lo que costaría desarrollar un proyecto equivalente sin la dedicación académica del estudiante ni los recursos del grupo, se plantea un escenario en el que el desarrollo lo realiza un ingeniero contratado, se adquiere todo el hardware y se paga el uso del laboratorio para las pruebas en el agua. Esta estimación no representa un gasto real, sino una aproximación del valor económico que absorben la institución y la dedicación académica.
+Para estimar lo que costaría desarrollar un proyecto equivalente sin la dedicación académica 
+del estudiante ni los recursos del grupo, se plantea un escenario en el que el desarrollo lo 
+realiza un ingeniero contratado, se adquiere todo el hardware y se paga el uso del laboratorio para 
+las pruebas en el agua. Esta estimación no representa un gasto real, sino una aproximación del valor 
+económico que absorben la institución y la dedicación académica.
 
-Para valorar la dedicación del estudiante, se toma como referencia un salario bruto anual de 27\,200~\texteuro{} para un ingeniero júnior en España. Con una jornada mensual de 160~h, el coste horario es
+Para valorar la dedicación del estudiante, se toma como referencia un salario bruto anual de 
+27\,200~\texteuro{} para un ingeniero júnior en España. Con una jornada mensual de 160~h, el coste 
+horario es
+
 \begin{equation}
 C_{h,\mathrm{ing}} = \frac{27\,200~\text{\texteuro/año}}{12 \cdot 160~\text{h/mes}} = 14{,}17~\text{\texteuro/h},
 \label{eq:coste_horario}
 \end{equation}
+
 por lo que el coste de ingeniería asociado al desarrollo es
+
 \begin{equation}
 C_{\mathrm{ing}} = 480~\text{h} \cdot 14{,}17~\text{\texteuro/h} = 6801{,}60~\text{\texteuro}.
 \label{eq:coste_ingenieria}
 \end{equation}
 
-Para el uso del laboratorio en las pruebas de campo se considera una tarifa de referencia de 400~\texteuro{} por jornada. Con cinco jornadas de pruebas con los vehículos en el agua,
+Para el uso del laboratorio en las pruebas de campo se considera una tarifa de referencia de 
+400~\texteuro{} por jornada. Con cinco jornadas de pruebas con los vehículos en el agua,
+
 \begin{equation}
 C_{\mathrm{lab}} = 5 \cdot 400 = 2000~\text{\texteuro}.
 \label{eq:coste_laboratorio}
 \end{equation}
 
-El coste del escenario sin recursos institucionales se obtiene sumando el coste de ingeniería, el hardware completo, el prototipado, las pruebas, la energía y el uso del laboratorio:
+El coste del escenario sin recursos institucionales se obtiene sumando el coste de ingeniería, 
+el hardware completo, el prototipado, las pruebas, la energía y el uso del laboratorio:
+
 \begin{multline}
-C_{\mathrm{externo}} = C_{\mathrm{ing}} + C_{\mathrm{hardware}} + C_{\mathrm{prototipado}} + C_{\mathrm{pruebas}} + C_{\mathrm{energía}} + C_{\mathrm{lab}},
+C_{\mathrm{externo}} = C_{\mathrm{ing}} + C_{\mathrm{hardware}} + C_{\mathrm{prototipado}} + C_{\mathrm{pruebas}} + C_\mathrm{energ\acute{\imath}a} + C_{\mathrm{lab}},
 \label{eq:coste_externo}
 \end{multline}
+
 \begin{equation}
-C_{\mathrm{externo}} = 6801{,}60 + 3554{,}61 + 154{,}00 + 190{,}56 + 1{,}65 + 2000 = 12\,702{,}42~\text{\texteuro}.
+C_{\mathrm{externo}} = 6801{,}60 + 3360{,}58 + 154{,}00 + 190{,}56 + 1{,}65 + 2000 = 12\,508{,}39~\text{\texteuro}.
 \end{equation}
-Esta cifra no incluye las plataformas de partida ni la supervisión de los asesores, por lo que constituye una estimación conservadora. Aun así, muestra que el proyecto tiene un coste directo bajo, de unos 1500~\texteuro{} con la contingencia, pero utiliza recursos con un valor económico cercano a los 12\,700~\texteuro, que absorben el entorno académico y la infraestructura del grupo.
+
+Esta cifra no incluye las plataformas de partida ni la supervisión de los asesores, por lo 
+que constituye una estimación conservadora. Aun así, muestra que el proyecto tiene un coste 
+directo bajo, de unos 1500~\texteuro{} con la contingencia, pero utiliza recursos con un valor 
+económico cercano a los 12\,500~\texteuro, que absorben el entorno académico y la
+infraestructura del grupo.
 
 % ---------------------------------------------------------------------
 \section{Balance económico del proyecto}
 \label{sec:balance_economico}
 
-El análisis muestra que el proyecto tiene un coste directo reducido, de 1360,93~\texteuro, y de 1497,02~\texteuro{} con la contingencia, gracias al aprovechamiento del inventario, la infraestructura y las plataformas del grupo. El coste energético de las pruebas es despreciable, y el principal gasto corresponde a los componentes adquiridos, que además permanecen en el laboratorio como activos. El valor de los recursos materiales utilizados asciende a 4487,06~\texteuro, y el de un desarrollo equivalente fuera del entorno académico, a unos 12\,700~\texteuro, en el que la dedicación del estudiante es la partida más importante.
+El análisis muestra que el proyecto tiene un coste directo reducido, de 1360,93~\texteuro, y 
+de 1497,02~\texteuro{} con la contingencia, gracias al aprovechamiento del inventario, la 
+infraestructura y las plataformas del grupo. El coste energético de las pruebas es despreciable, 
+y el principal gasto corresponde a los componentes adquiridos, que además permanecen en el laboratorio 
+como activos. El valor de los recursos materiales utilizados asciende a 4293,03~\texteuro, y el de un 
+desarrollo equivalente fuera del entorno académico, a unos 12\,500~\texteuro, en el que la dedicación  
+del estudiante es la partida más importante.
 
-Frente a estos recursos, el mayor aporte económico de la solución se encuentra en su valor indirecto. La arquitectura admite la evolución prevista hacia una flota de vehículos completos, con LIDAR y misiones autónomas, sin rediseñarse y con un coste de unos 2830~\texteuro{} de hardware por vehículo; la plataforma validada evita que los trabajos futuros repitan su integración, y el sistema abre líneas de investigación, publicaciones y oportunidades de financiación que el grupo puede desarrollar a partir de él. Por tanto, aunque el proyecto no genera ingresos directos, el valor científico, tecnológico y estratégico que aporta al grupo justifica con holgura los recursos que consume.
+Frente a estos recursos, el mayor aporte económico de la solución se encuentra en su valor indirecto. 
+La arquitectura admite la evolución prevista hacia una flota de vehículos completos, con LIDAR y 
+misiones autónomas, sin rediseñarse y con un coste de unos 2760~\texteuro{} de hardware por vehículo; 
+la plataforma validada evita que los trabajos futuros repitan su integración, y el sistema 
+abre líneas de investigación, publicaciones y oportunidades de financiación que el grupo puede desarrollar 
+a partir de él. Por tanto, aunque el proyecto no genera ingresos directos, el valor científico, 
+tecnológico y estratégico que aporta al grupo justifica con holgura los recursos que consume.

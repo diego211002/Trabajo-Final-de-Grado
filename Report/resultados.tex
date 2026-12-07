@@ -1,17 +1,1557 @@
-\chapter{Resultados y Análisis}
+
+% =================================
+% Capítulo 6. Resultados y análisis 
+% =================================
+ 
+
+\providecommand{\imagenpendiente}[2]{\fbox{\parbox[c][#2][c]{0.9\linewidth}{\centering\textit{Imagen pendiente:}\\[2pt] #1}}}
+ 
+\chapter{Resultados y análisis}
 \label{cap:resultados}
+ 
+Este capítulo presenta los resultados de las pruebas planificadas en la 
+Sección~\ref{sec:pruebas}, que corresponden a la rama derecha del Modelo 
+en V. Las pruebas se exponen en el mismo orden que en dicha sección, de las unitarias 
+a la validación del sistema completo, y cada resultado se contrasta con el valor 
+marginal e ideal de su métrica en la Tabla~\ref{tab:metricas}. El capítulo se cierra 
+con los problemas encontrados durante la integración, las soluciones adoptadas y un 
+resumen del cumplimiento de todas las métricas.
+ 
+\section{Montaje experimental}
+\label{sec:montaje_experimental}
+ 
+Las pruebas se realizan con los dos vehículos y la estación base en la configuración 
+descrita en el Capítulo~\ref{cap:diseno}, con una diferencia: el ordenador a bordo del USV1 es 
+una Jetson Nano, ya que la Jetson Orin Nano seleccionada no está disponible durante el 
+periodo de pruebas. Como el software se ejecuta en un contenedor construido a partir de 
+la misma imagen (Sección~\ref{subsec:pila_software}), la diferencia no afecta al funcionamiento 
+del sistema. Sí puede afectar a las métricas que dependen de la capacidad de cómputo a 
+bordo, como la latencia de adquisición de imágenes (M3), para la que no se espera un 
+resultado peor con la Orin Nano, de mayor capacidad. 
 
-En tesis formales en este capítulo se exponen los diseños experimentales
-realizados para comprobar el funcionamiento correcto del sistema. Por ejemplo,
-si se realiza algún sistema con reconocimiento de patrones, usualmente esta
-sección involucra las llamadas \emph{matrices de confusión} donde se compactan
-las estadísticas de reconocimiento alcanzadas. En circuitos de hardware,
-experimentos para determinar variaciones contra ruido, etc. También pueden
-ilustrarse algunos resultados concretos como ejemplo del funcionamiento de los
-algoritmos. Puede mostrar por medio de experimentos ventajas, desventajas,
-desempeño de su algoritmo, o comparaciones con otros algoritmos.
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/usvs_pruebas2.jpeg}
+\caption{Vista general.}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.48\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/usvs_pruebas1.jpeg}
+\caption{Vista de detalle.}
+\end{subfigure}
+\caption{USV1, USV2 y estación base preparados para las pruebas en el laboratorio.}
+\label{fig:flota_laboratorio}
+\end{figure}
+ 
+Para obtener cada métrica de forma reproducible se emplea un instrumento de medida específico, 
+que se ejecuta en la estación base y genera un registro de texto y un archivo CSV por prueba. La 
+Tabla~\ref{tab:instrumentos} resume estos instrumentos y el principio de medida de cada uno, cuyo 
+fundamento se describe en las Secciones~\ref{subsec:percepcion_registro} y~\ref{subsec:medicion_desempeno}. 
+Además de estos registros, los tópicos de la flota se graban con rosbag2 y los autopilotos conservan 
+sus registros internos. El software, los parámetros de los autopilotos y los registros de cada prueba se 
+recogen en el repositorio del proyecto (Apéndice~\ref{ap:repositorio}), en las carpetas \texttt{software}, 
+\texttt{configuration} y \texttt{tests}, respectivamente.
+ 
+\begin{table}[!htb]
+\centering
+\caption{Instrumentos de medida empleados en las pruebas.}
+\label{tab:instrumentos}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\centering\arraybackslash}p{1.4cm}|>{\raggedright\arraybackslash}p{4.2cm}|>{\raggedright\arraybackslash}X|}
+\hline
+\textbf{Métrica} & \textbf{Instrumento} & \textbf{Principio de medida} \\ \hline
+M1 & Ciclos de reinicio y comando & Resultado binario de cada ciclo, según el criterio de la Prueba~1 de la Sección~\ref{subsec:pruebas_unitarias} \\ \hline
+M2 & Medidor de disponibilidad de sensores & Ventanas de 1~s por sensor; una ventana es válida si recibe al menos un dato válido \\ \hline
+M3, M9 & Registro de capturas de la cámara & Latencia de cada captura e intervalo entre capturas, registrados en la Jetson \\ \hline
+M5 & Medidor de latencia de coordinación & Mitad del tiempo de ida y vuelta de un mensaje entre la base y cada vehículo \\ \hline
+M8 & Medidor de alcance & Petición periódica al vehículo; pérdida de enlace tras 5~s sin respuesta, con marcas de señal leídas en la interfaz de los radios \\ \hline
+M4, M6 & Analizador de misión & Error transversal a 1~Hz respecto al tramo activo, con la posición estimada por el autopiloto y registrada a 1~Hz por \texttt{registro\_flota} (M4); puntos alcanzados según el registro del coordinador, comprobados con la trayectoria registrada (M6) \\ \hline
+M10 & Registros de la flota & Modo de cada vehículo antes y después de cada fallo provocado, a partir de la grabación de rosbag2, la telemetría a 1~Hz y los registros del coordinador y de la Jetson \\ \hline
+\end{tabularx}
+\end{table}
 
-Recuerde que debe minimizar los ``saltos'' que el lector deba hacer en su
-documento. Por tanto, usualmente el análisis se coloca junto a tablas y figuras
-presentadas, y debe tener un orden de tal modo que se observe cómo los
-objetivos específicos y el objetivo general del proyecto se han cumplido.
+Las pruebas que no requieren el agua se realizan en el laboratorio del grupo MACS, y las de alcance, 
+en exteriores. Las pruebas en el agua se realizan en el lago del Parque de Ocio Las Graveras, en 
+La Rinconada (Sevilla), un espacio de ocio creado sobre una antigua zona de extracción de áridos. 
+La estación base se instala en un muelle flotante, en las coordenadas 37,4759549\,°N, 
+5,9368165\,°O, y los vehículos parten de un punto situado a unos 20~m al oeste de ella, al que 
+regresan al terminar cada misión. Las trayectorias se trazan sobre el agua a menos de 150~m de la base, 
+evitando los obstáculos del entorno: la orilla y su vegetación, el muelle de la estación base y una plataforma 
+flotante situada en el lago. La Figura~\ref{fig:sitio_lago} muestra la ubicación del lago y la estación base 
+durante las pruebas.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.52\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=6.5cm,keepaspectratio]{fig/lago_ubicacion.jpeg}
+    \caption{Ubicación del lago y de la estación base.}
+    \label{fig:lago_ubicacion}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.4\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=6.5cm,keepaspectratio]{fig/base_lago.jpeg}
+    \caption{Estación base en el muelle.}
+    \label{fig:base_lago}
+\end{subfigure}
+\caption{Sitio de las pruebas en el agua: lago del Parque de Ocio Las Graveras, en La Rinconada 
+(Sevilla).}
+\label{fig:sitio_lago}
+\end{figure}
+
+Cada instrumento se valida previamente en banco, comprobando que detecta las pérdidas y los fallos 
+que debe registrar, antes de emplearse en la prueba correspondiente.
+
+\subsection{Grafo de ROS 2 del sistema en ejecución}
+\label{sec:grafo_medido}
+
+Antes de evaluar las métricas, se comprueba que el software desplegado reproduce la arquitectura diseñada. 
+Para ello, con los dos vehículos y el coordinador en ejecución, se capturó el grafo de ROS 2 desde la estación 
+base. Como \texttt{rqt\_graph} requiere un entorno gráfico del que el contenedor de la estación base carece, 
+la captura se realizó con un script propio, que consulta al servidor de descubrimiento los nodos, tópicos, 
+servicios y acciones activos y los exporta en formato JSON y DOT. El grafo capturado contiene 71 nodos y 166 
+tópicos, la mayoría correspondientes a los complementos de MAVROS y a interfaces internas de ROS 2. Para su 
+representación, los nodos de MAVROS se agrupan en uno solo, se omiten las interfaces internas (\texttt{/tf}, 
+\texttt{/diagnostics}, \texttt{/rosout} y los metadatos de la cámara) y las suscripciones de los nodos de 
+registro, \texttt{registro\_flota} y \texttt{rosbag2}, se resumen en una única conexión. El resultado se 
+muestra en la Figura~\ref{fig:grafo_medido}. El script de captura y el grafo completo en formato JSON se 
+encuentran en las carpetas \texttt{software/base} y \texttt{figures/ros\_graph} del repositorio 
+(Apéndice~\ref{ap:repositorio}).
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/grafo_ros2_mision.png}
+    \caption{Grafo de ROS 2 capturado durante las pruebas.}
+    \label{fig:grafo_medido}
+\end{figure}
+
+En la figura, los nodos en azul se ejecutan en la Jetson del USV1 y los nodos en beige, en la estación base. 
+Las cajas representan tópicos, las flechas punteadas rojas, servicios, dirigidas del cliente al servidor, y las 
+discontinuas, la acción \texttt{/usv1/mision}. Los autopilotos se representan como cajas grises: el del USV1 
+publica sus interfaces \texttt{/ap} a través del agente Micro XRCE-DDS, y el del USV2 se comunica con MAVROS 
+por MAVLink. Las Figuras~\ref{fig:grafo_lider} a~\ref{fig:grafo_medida} muestran el detalle de cada parte del 
+grafo.
+
+El grafo medido coincide con el de diseño de la Figura~4.8. Están presentes todos sus nodos: el controlador 
+de la cámara (\texttt{/camera/camera}), el nodo de misión, el de captura, el coordinador, MAVROS, el receptor 
+de muestras y \texttt{rosbag2}. El agente Micro XRCE-DDS no aparece como nodo porque solo traduce los mensajes 
+del autopiloto, cuyas interfaces sí aparecen bajo \texttt{/ap}. Se mantienen también los mismos flujos 
+principales: la acción \texttt{/usv1/mision} entre el coordinador y el nodo de misión, el mensaje de presencia, 
+el estado de la flota y el gobierno del USV2 a través de MAVROS. Las diferencias son de dos tipos, y ninguna 
+modifica la arquitectura. Por un lado, el grafo incluye cinco nodos auxiliares de medida y supervisión que la 
+Figura~4.8 no representa: \texttt{medidor\_m5} y \texttt{eco\_usv1}, que miden la latencia de M5; 
+\texttt{vigilancia\_datos\_usv1}, que comprueba la llegada de datos del autopiloto (Sección~4.4.3); 
+\texttt{visor\_vivo}, que muestra la imagen en vivo en la estación base, y \texttt{registro\_flota}, que 
+genera los registros a 1~Hz de los que se obtienen las métricas. Por otro lado, el grafo detalla conexiones 
+que la Figura~4.8 agrupa: el nodo de captura se suscribe, además del estado de la acción, a la posición del 
+autopiloto, para georreferenciar las muestras, y a los tópicos \texttt{/coordinador/mision} y 
+\texttt{/coordinador/presencia}, y el coordinador arma el USV1 directamente mediante el servicio 
+\texttt{/ap/arm\_motors}, lo que permite el armado conjunto de ambos vehículos. A continuación se describe 
+cada parte del grafo.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.6\textwidth]{fig/grafo_a_lider.png}
+    \caption{Detalle del grafo medido: ejecución de la misión del líder.}
+    \label{fig:grafo_lider}
+\end{figure}
+
+\paragraph{Misión del líder.} La Figura~\ref{fig:grafo_lider} muestra la parte del grafo que ejecuta la 
+misión del USV1. El coordinador envía la ruta como objetivo de la acción \texttt{/usv1/mision}, cuyo servidor 
+es \texttt{mision\_usv1}. Este nodo envía cada punto al autopiloto mediante el tópico \texttt{/ap/cmd\_gps\_pose} 
+y solicita el armado y el cambio de modo a través de los servicios \texttt{/ap/arm\_motors} y 
+\texttt{/ap/mode\_switch}. Para seguir el avance, se suscribe a la posición (\texttt{/ap/geopose/filtered} 
+y \texttt{/ap/navsat}), al estado (\texttt{/ap/status}) y al objetivo activo del autopiloto 
+(\texttt{/ap/goal\_lla}). El coordinador lee también la posición y el estado del líder, y publica 
+\texttt{/coordinador/presencia}, con el que el nodo de misión vigila el enlace con la estación base y activa 
+las acciones de seguridad de la Sección~4.6 cuando deja de recibirlo.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/grafo_b_seguidor.png}
+    \caption{Detalle del grafo medido: coordinación del seguidor a través de MAVROS.}
+    \label{fig:grafo_seguidor}
+\end{figure}
+
+\paragraph{Coordinación del seguidor.} La Figura~\ref{fig:grafo_seguidor} muestra cómo el coordinador gobierna 
+el USV2. A partir de la posición y el estado del líder, habilita los puntos del seguidor y le envía cada uno 
+como consigna en \path{/usv2/mavros/setpoint_position/global}. El armado, el cambio de modo y los comandos 
+MAVLink se solicitan mediante los servicios \texttt{arming}, \texttt{set\_mode} y \texttt{command} de MAVROS. 
+En sentido contrario, el coordinador recibe la posición del USV2 (\texttt{global\_position/global}), su modo 
+y su estado de armado (\texttt{state}) y se suscribe a los mensajes de texto del autopiloto 
+(\texttt{statustext/recv}). MAVROS traduce estas interfaces a mensajes MAVLink, que intercambia 
+con el autopiloto del USV2 por UDP.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/grafo_c_percepcion.png}
+    \caption{Detalle del grafo medido: captura y recepción de imágenes.}
+    \label{fig:grafo_percepcion}
+\end{figure}
+
+\paragraph{Percepción.} La Figura~\ref{fig:grafo_percepcion} muestra la cadena de captura de imágenes del 
+USV1. El controlador de la cámara publica la imagen en color, que \texttt{camara\_usv1} combina con la posición 
+del autopiloto (\texttt{/ap/navsat}) para generar las muestras georreferenciadas en \texttt{/usv1/camara/muestra}, 
+que almacena \texttt{receptor\_muestras} en la estación base, y la imagen comprimida en 
+\path{/usv1/camara/vivo/compressed}, que muestra \texttt{visor\_vivo}. La grabación se inicia y se detiene con 
+el estado de la acción \texttt{/usv1/mision} y con los tópicos \texttt{/coordinador/mision} y 
+\texttt{/coordinador/presencia}, de modo que las imágenes se asocian a la misión en curso.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/grafo_d_medida.png}
+    \caption{Detalle del grafo medido: nodos de medida, supervisión y registro.}
+    \label{fig:grafo_medida}
+\end{figure}
+
+\paragraph{Medida y registro.} La Figura~\ref{fig:grafo_medida} reúne los nodos que no intervienen en la misión, 
+sino en su medida y supervisión. \texttt{medidor\_m5} envía mensajes de medida por \texttt{/usv1/latencia/ping}, 
+que \texttt{eco\_usv1} devuelve por \texttt{/usv1/latencia/pong}, de modo que la latencia del USV1 se obtiene 
+del tiempo de ida y vuelta. Como el USV2 no ejecuta nodos de ROS 2, su latencia se toma de la sincronización 
+temporal de MAVROS (\texttt{timesync\_status}). \texttt{vigilancia\_datos\_usv1} se suscribe a \texttt{/ap/time} 
+para comprobar que el autopiloto publica datos tras establecer la sesión DDS, y \texttt{registro\_flota} se 
+suscribe a la telemetría de ambos vehículos y al estado de la flota para generar la telemetría a 1~Hz que emplean 
+el analizador de misión (M4 y M6) y el análisis de los mecanismos de recuperación (M10) de la 
+Tabla~\ref{tab:instrumentos}.
+ 
+\subsection{Tratamiento estadístico de los resultados}
+\label{sec:tratamiento_estadistico}
+ 
+Las métricas expresadas como proporción (M1, M2, M3, M4, M5 y M6) se analizan con el mismo 
+procedimiento. La proporción observada $\hat{p} = k/n$, con $k$ ensayos o muestras que cumplen 
+el criterio de un total de $n$, se acompaña de su intervalo de confianza del 95~\%, calculado 
+con el método de Wilson, que mantiene su cobertura cuando la proporción se aproxima al 100~\% o 
+cuando $n$ es reducido, situaciones en las que el intervalo basado en la aproximación normal 
+deja de ser fiable~\cite{agresti2013}. El cumplimiento de cada métrica se contrasta además con 
+una prueba de hipótesis binomial exacta y unilateral, con un nivel de significancia 
+$\alpha = 0{,}05$, cuyas hipótesis son
+
+\begin{equation}
+    H_0\colon\ p \geq p_0 \qquad \text{frente a} \qquad H_1\colon\ p < p_0,
+    \label{eq:hipotesis}
+\end{equation}
+
+donde $p$ es la proporción real del sistema y $p_0$, el valor marginal de la métrica en la 
+Tabla~\ref{tab:metricas}~\cite{agresti2013}. Rechazar $H_0$ (valor $p < 0{,}05$) indica que el sistema 
+incumple la métrica con significancia estadística, mientras que no rechazarla indica que los datos son 
+compatibles con su cumplimiento. Cuando resulta informativo, se aplica también la prueba complementaria, 
+con $H_1: p > p_0$, cuyo rechazo permite afirmar que el sistema supera el valor marginal. El intervalo de 
+confianza se interpreta de forma equivalente: si queda por completo por encima del valor marginal, el 
+cumplimiento es robusto; si lo contiene, los datos no permiten distinguir si la proporción real está por 
+encima o por debajo de él; y si queda por completo por debajo, el incumplimiento es robusto. Del mismo 
+modo, el intervalo indica si el valor ideal es alcanzable con los datos obtenidos. Las comparaciones entre 
+los dos vehículos se realizan con la prueba exacta de Fisher~\cite{agresti2013}.
+
+Como establecen los criterios de la Sección~\ref{sec:pruebas}, el cumplimiento de cada métrica se determina comparando la 
+proporción observada con su valor marginal, y la inferencia indica si esa conclusión es estadísticamente 
+robusta. Las métricas continuas que no se expresan como proporción (M8 y M9) se describen con sus estadísticos 
+y, en el caso de M9, con el intervalo de confianza de su media, y las que se verifican por censo 
+(M7, M10, M11 y M12) no requieren inferencia, ya que se observa la totalidad de los elementos.
+
+Todas estas pruebas suponen que las muestras son independientes. Esto se cumple en M1, cuyos ciclos se 
+ejecutan por separado, pero no en las métricas que se obtienen de registros continuos (M2, M3, M4 y M5), 
+en las que las muestras consecutivas están correlacionadas, ni en M6, en la que los puntos de una misma 
+misión comparten condiciones. En estos casos, el número de muestras sobrestima la información disponible, 
+por lo que los intervalos resultan más estrechos y los valores $p$ más pequeños de lo que corresponde. Por 
+ello, en estas métricas solo se considera robusta una conclusión cuando el valor $p$ es muy inferior a 0,05 
+o cuando el intervalo queda claramente alejado del valor marginal, y los resultados próximos al umbral se 
+interpretan con cautela.
+
+% ======================================================================
+% Capítulo 6 — Sección 6.2 (apertura) y Prueba 1 de la 3.4.1 (M1) (v2)
+% ----------------------------------------------------------------------
+% Etiquetas supuestas (ajustar): sec:pruebas_unitarias (3.4.1),
+%   sec:integracion_autopilotos (4.4.3), sec:problemas (6.5),
+%   sec:tratamiento_estadistico (6.1)
+% Figuras: figuras/cap6/banco_usv1.jpg, figuras/cap6/m1_tiempos.pdf
+% Fuentes: m1_usv1_20261118_130146.log, m1_usv2_20261118_193528.log,
+%          control_cli_20261118_124512.log
+% ======================================================================
+
+\newpage
+
+\section{Resultados de pruebas unitarias por subsistema}
+\label{sec:resultados_unitarias}
+
+Esta sección presenta los resultados de las pruebas de la Sección~\ref{subsec:pruebas_unitarias}, que 
+verifican de forma individual la respuesta de cada vehículo a los comandos, el desempeño de los sensores, 
+la integración física del hardware y los mecanismos de recuperación ante fallos. Los registros de cada prueba 
+se encuentran en la carpeta \texttt{tests} del repositorio, organizados según la Sección~3.4 
+(Apéndice~\ref{ap:repositorio}).
+
+% =====================================================================
+% 6.2.1 Prueba 1 (M1) — versión condensada (sustituye al texto actual;
+% la Figura 6.4, la Tabla 6.2 y la Figura 6.5 se mantienen como están)
+% =====================================================================
+
+\subsection{Prueba 1: ciclo de arranque y respuesta a comandos (M1)}
+\label{sec:resultados_m1}
+
+La prueba se realiza en banco, en el laboratorio, con los autopilotos sin armar y sin hélices, y con 25 ciclos 
+por vehículo. En el USV1, cada ciclo desconecta y vuelve a conectar el USB del autopiloto en la Jetson 
+(Figura~\ref{fig:banco_usv1}), con el agente Micro XRCE-DDS en marcha bajo su supervisor; en el USV2, apaga y 
+enciende el autopiloto, con MAVROS en marcha en la estación base.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.50\textwidth]{fig/Pruebas/prueba_m5_usv1.jpeg}
+    \caption{Montaje de banco del USV1 para la Prueba unitaria~1.}
+    \label{fig:banco_usv1}
+\end{figure}
+
+El instrumento registra, en cada ciclo, el tiempo hasta que se restablece la comunicación con ROS~2 
+y el tiempo de confirmación del comando Hold, y clasifica el ciclo como éxito o falla según el criterio 
+de la Sección~\ref{subsec:pruebas_unitarias}. En el USV1 incorpora además un diagnóstico automático: si 
+se recibe el estado del autopiloto pero el servicio de cambio de modo no responde en 10~s, recrea el 
+cliente del servicio y repite la consulta. Los ciclos en los que el servicio solo responde tras recrear 
+el cliente se registran por separado, ya que cumplen el criterio de la prueba, al restablecerse la 
+comunicación y confirmarse el modo Hold dentro de los 120~s, pero no lo hacen en el primer intento. 
+La Tabla~\ref{tab:resultados_m1} resume los resultados, con el intervalo de confianza y la prueba 
+de hipótesis descritos en la Sección~\ref{sec:tratamiento_estadistico}.
+
+\begin{table}[!htb]
+\centering
+\caption{Resultados de la Prueba 1 (M1) por vehículo.}
+\label{tab:resultados_m1}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{2.2cm}|>{\centering\arraybackslash}p{2.0cm}|}
+\hline
+\textbf{Resultado} & \textbf{USV1} & \textbf{USV2} & \textbf{Flota} \\ \hline
+Ciclos & 25 & 25 & 50 \\ \hline
+Éxitos en el primer intento & 18 & 25 & 43 \\ \hline
+Éxitos tras recrear el cliente & 4 & -- & 4 \\ \hline
+Fallos & 3 & 0 & 3 \\ \hline
+\textbf{Tasa de éxito (M1)} & \textbf{88,0~\%} & \textbf{100,0~\%} & \textbf{94,0~\%} \\ \hline
+Intervalo de confianza del 95~\% & 70,0--95,8~\% & 86,7--100~\% & 83,8--97,9~\% \\ \hline
+Valor $p$ ($H_1$: $p < 0{,}90$) & 0,463 & 1,000 & 0,888 \\ \hline
+Tasa de éxito en el primer intento & 72,0~\% & 100,0~\% & 86,0~\% \\ \hline
+Valor $p$ en el primer intento ($H_1$: $p < 0{,}90$) & 0,009 & 1,000 & 0,230 \\ \hline
+Tiempo hasta la comunicación, mediana (máx.) & 12,4~s (93,2~s) & 8,2~s (13,7~s) & -- \\ \hline
+Tiempo de confirmación de Hold, mediana (máx.) & 61~ms (1342~ms) & 20~ms (40~ms) & -- \\ \hline
+\end{tabularx}
+\end{table}
+
+La flota supera 47 ciclos de 50 (94,0~\%), lo que cumple el valor marginal de M1 (90~\%) y no alcanza el 
+ideal (95~\%). La prueba principal no rechaza $H_0$ ($p = 0{,}888$), es decir, los datos no muestran evidencia 
+de una tasa inferior al valor marginal, pero la prueba complementaria tampoco la rechaza ($p = 0{,}250$ 
+para $H_1: p > 0{,}90$), por lo que no puede afirmarse que lo supere. El intervalo de confianza, de 83,8 a 
+97,9~\%, contiene tanto el valor marginal como el ideal: con un tamaño de muestra calculado para un error 
+máximo del 10~\%, el resultado es compatible con el cumplimiento, pero no basta para distinguir entre ambos 
+valores.
+
+El resultado es muy distinto en cada vehículo (Figura~\ref{fig:m1_tiempos}). El USV2 completa los 25 ciclos con 
+tiempos muy regulares, mientras que el USV1 completa 22, con una dispersión mucho mayor: cuatro ciclos tardan 
+entre 34 y 93~s y solo responden tras recrear el cliente, y tres fallan, dos porque el modo Hold no se confirma 
+en 5~s y uno porque el servicio no llega a responder, aunque ninguno supera el límite de 120~s. Por vehículo, el 
+USV2 completa los 25 ciclos (100~\%), pero ni siquiera ese resultado permite afirmar con significancia que supere 
+el valor marginal ($p = 0{,}072$ para $H_1: p > 0{,}90$), ya que su intervalo, de 86,7 a 100~\%, todavía contiene 
+el 90~\%: con 25 ciclos por vehículo, la prueba solo detectaría diferencias grandes. El USV1, con un 88,0~\%, 
+queda por debajo del valor marginal, aunque la prueba no rechaza $H_0$ ($p = 0{,}463$) y su intervalo, de 70,0 a 
+95,8~\%, contiene el 90~\%, por lo que no hay evidencia de incumplimiento. Contando los ciclos recuperados 
+como éxitos, la diferencia entre vehículos no es significativa (prueba exacta de Fisher, $p = 0{,}235$). En 
+cambio, con solo los éxitos en el primer intento, la diferencia sí es significativa ($p = 0{,}010$) y la prueba 
+rechaza $H_0$ para el USV1: su tasa del 72,0~\% queda por debajo del valor marginal con significancia 
+estadística ($p = 0{,}009$). El punto débil de la integración es, por tanto, el restablecimiento de la sesión 
+DDS del USV1 tras una reconexión, y no la respuesta a los comandos, que, una vez establecida la comunicación, 
+se confirma en ambos vehículos en decenas de milisegundos.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=\textwidth]{fig/Pruebas/m1_tiempos.svg.jpg}
+    \caption{Tiempo hasta el restablecimiento de la comunicación con ROS~2 en cada ciclo de la Prueba~1.}
+    \label{fig:m1_tiempos}
+\end{figure}
+
+Una prueba de control de 10 ciclos, en la que el servicio se consulta únicamente con las herramientas de línea 
+de órdenes de ROS~2, da un resultado análogo (8 éxitos de 10, con tiempos de 11,5 a 78,3~s), sin diferencia 
+significativa con la prueba oficial ($p = 0{,}610$), lo que descarta que la limitación proceda del instrumento. 
+A partir de este resultado se mejora el supervisor del agente para que reinicie las sesiones restablecidas sin 
+entidades del autopiloto (Sección~\ref{subsec:integracion_autopilotos}); el resultado oficial de M1 corresponde a 
+la versión del supervisor empleada en esta prueba.
+
+
+% =====================================================================
+% 6.2.2 Prueba 2 (M2, M3, M9) — versión condensada (sustituye al texto
+% actual completo; la Tabla 6.3 y la Figura 6.6 se mantienen como están)
+% =====================================================================
+
+\subsection{Prueba 2: desempeño de los sensores en misión continua (M2, M3, M9)}
+\label{sec:resultados_p2}
+
+La prueba se realiza en el laboratorio, con los dos vehículos en banco, los autopilotos sin armar y sin ninguna 
+intervención durante su desarrollo. Se evalúan cinco sensores: la cámara del USV1 y la unidad inercial y la 
+batería de cada vehículo, ya que el receptor GNSS carece de señal en interior y se verifica en las pruebas de 
+campo (Sección~\ref{subsec:pruebas_unitarias}). Como no hay una misión de navegación en curso, la grabación de la 
+cámara se inicia y se detiene mediante el servicio del nodo de captura. El medidor de disponibilidad registra 
+1860 ventanas de 1~s por sensor (31~min) y la cámara graba durante 1844~s (30,7~min), con 3689 capturas de 
+1280~$\times$~720~píxeles, muy por encima de las 50 muestras que exige el tamaño de muestra, por lo que se 
+emplean todos los registros. A diferencia de los demás sensores, que se evalúan en ventanas de 1~s, la 
+disponibilidad de la cámara se cuenta por captura. En las validaciones de banco, la cámara ya había 
+mantenido 2,00~Hz, con latencias medias de 12,5~ms a 640~$\times$~480~píxeles y de 21,7~ms a 
+1280~$\times$~720, por lo que la prueba comprueba que ese desempeño se sostiene durante 30~min, con los 
+dos vehículos a la vez. La Tabla~\ref{tab:resultados_p2} resume los resultados. 
+
+\begin{table}[H]
+\centering
+\caption{Resultados de la Prueba 2 (M2, M3 y M9).}
+\label{tab:resultados_p2}
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Sensor o conjunto} & \textbf{Muestras válidas} & \textbf{Proporción} & \textbf{IC del 95~\%} \\
+\hline
+\multirow{8}{*}{M2} & USV1, unidad inercial & 1855/1860 & 99,7~\% & 99,4--99,9~\% \\
+\cline{2-5}
+ & USV1, batería & 1794/1860 & 96,5~\% & 95,5--97,2~\% \\
+\cline{2-5}
+ & USV2, unidad inercial & 1563/1860 & 84,0~\% & 82,3--85,6~\% \\
+\cline{2-5}
+ & USV2, batería & 1560/1860 & 83,9~\% & 82,1--85,5~\% \\
+\cline{2-5}
+ & USV1, cámara & 3689/3689 & 100~\% & 99,9--100~\% \\
+\cline{2-5}
+ & USV1 (tres sensores) & 7338/7409 & 99,0~\% & 98,8--99,2~\% \\
+\cline{2-5}
+ & USV2 (dos sensores) & 3123/3720 & 84,0~\% & 82,7--85,1~\% \\
+\cline{2-5}
+ & \textbf{Flota (M2)} & \textbf{10\,461/11\,129} & \textbf{94,0~\%} & \textbf{93,5--94,4~\%} \\
+\hline
+M3 & Capturas con latencia $\leq$~500~ms & 3689/3689 & 100~\% & 99,9--100~\% \\
+\hline
+M9 & Frecuencia media de captura & \multicolumn{3}{c|}{2,00~Hz (IC del 95~\% de la media: 1,99--2,01~Hz)} \\
+\hline
+\end{tabular}
+\end{table}
+
+La disponibilidad de la flota es del 94,0~\%, que cumple el valor marginal de M2 (90~\%) y no alcanza el 
+ideal (95~\%). La prueba principal no rechaza $H_0$ ($p > 0{,}999$), y la complementaria la rechaza 
+($p < 0{,}001$), por lo que puede afirmarse que la disponibilidad supera el valor marginal. El intervalo de 
+confianza, de 93,5 a 94,4~\%, queda por completo por encima del 90~\% y por debajo del 95~\%, lo que confirma 
+ambas conclusiones: el cumplimiento del marginal es robusto y el ideal no se alcanza. Aunque las ventanas 
+consecutivas están correlacionadas, el intervalo se aleja del valor marginal en más de tres puntos, por lo que 
+la conclusión se mantiene (Sección~\ref{sec:tratamiento_estadistico}). Como en la Prueba~1, el resultado es muy distinto en 
+cada vehículo (Figura~\ref{fig:p2_disponibilidad}): el USV1 alcanza el 99,0~\%, con un intervalo (98,8--99,2~\%) 
+por encima incluso del valor ideal, mientras que el USV2 se queda en el 84,0~\%, con un intervalo (82,7--85,1~\%) 
+por completo por debajo del marginal; la prueba rechaza $H_0$ ($p < 0{,}001$), de modo que su incumplimiento es 
+estadísticamente robusto, y la diferencia entre ambos vehículos es significativa (prueba exacta de Fisher, 
+$p < 0{,}001$). 
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/p2_disponibilidad_por_minuto.png}
+\caption{Proporción de ventanas de 1~s con datos de cada sensor, por minuto, durante la Prueba~2.}
+\label{fig:p2_disponibilidad}
+\end{figure}
+
+El USV2 pierde disponibilidad en dos episodios, entre los minutos 6 y 8 y entre los minutos 19 y 24 de la prueba, 
+más un corte breve en el minuto 26 (Figura~\ref{fig:p2_disponibilidad}). En ellos, el flujo de todos sus datos, 
+incluido el del receptor GNSS, se reduce a la vez de unos 10 mensajes por segundo a menos de uno, de modo que 
+solo el 40--50~\% de las ventanas de cada minuto recibe algún dato, y en ambos casos se recupera de forma 
+espontánea. Como la caída afecta simultáneamente a sensores independientes y el USV1, que comparte la estación 
+base y el radio Rocket, no se ve afectado, la pérdida no procede de los sensores, sino del camino de comunicación 
+propio del USV2, formado por su conexión Ethernet con el Bullet~AC, el enlace inalámbrico y MAVROS. Se plantea 
+como hipótesis la gestión de las tasas de envío de MAVLink entre el autopiloto y MAVROS, que no ha podido 
+confirmarse con los registros disponibles. Como la métrica refleja los datos que recibe el sistema, estos 
+episodios se contabilizan como falta de disponibilidad.
+
+Además, en el minuto 18 se detiene durante algo más de un minuto el propio equipo de la estación base, lo que 
+reduce a la vez la disponibilidad de todos los sensores, también los del USV1; se trata de un fallo de la base y 
+no de los vehículos, aunque se mantiene en el cómputo. Fuera de ese intervalo, las ventanas sin datos de la 
+batería del USV1, que explican su 96,5~\%, son aisladas, nunca dos seguidas, por lo que corresponden a 
+irregularidades en la publicación del tópico y no a interrupciones de la medida. El USV1 no pierde en ningún 
+momento la sesión con su autopiloto, el principal riesgo previsto a partir de la Prueba~1 en 
+la Sección~\ref{sec:resultados_m1}.
+
+El receptor GNSS, excluido de esta prueba por la falta de señal en el interior, se evalúa con el mismo criterio 
+de ventanas de 1~s durante las misiones en el lago de la Sección~\ref{sec:res_validacion}, que suman 1702~s. 
+En ambos vehículos, todas las ventanas reciben al menos una posición válida (1702/1702, 100~\%, IC del 95~\%: 
+99,8--100~\%). El USV1 mantiene el fix en todos sus mensajes, y el USV2, un fix diferencial durante toda la 
+campaña, con entre 15 y 19 satélites. Por tanto, el GNSS no reduce la disponibilidad de sensores de ninguno de 
+los dos vehículos, aunque, al medirse en otras condiciones, no se incorpora al cómputo de la flota de la 
+Tabla~\ref{tab:resultados_p2}.
+
+La cámara cumple con holgura M3 y M9. Todas las capturas son válidas y tienen una latencia inferior a 500~ms, 
+con una media de 21,6~ms, un percentil 95 de 29,3~ms y un máximo de 40,9~ms, sin crecimiento a lo largo de la 
+prueba (22,0~ms de media en los primeros 5 minutos y 21,6~ms en los últimos). Para M3, la prueba complementaria 
+rechaza $H_0$ ($p < 0{,}001$) y el intervalo de confianza (99,9--100~\%) queda por completo por encima del valor 
+marginal, que en esta métrica coincide con el ideal, por lo que ambos se cumplen de forma robusta. La frecuencia 
+media de captura es de 2,00~Hz, con un intervalo de confianza de la media de 1,99 a 2,01~Hz que contiene el valor 
+ideal de M9 (2~Hz) y queda muy por encima del marginal (1~Hz), y el mayor intervalo entre capturas es de 0,76~s, 
+por lo que la grabación no se interrumpe. Aunque la latencia medida excluye la exposición y la transferencia por 
+USB (Sección~\ref{subsec:percepcion_registro}), su margen frente al umbral, de más de un orden de magnitud, hace improbable 
+que esa diferencia afecte al cumplimiento de M3.
+
+En conjunto, la prueba cumple los valores marginales de las tres métricas y los ideales de M3 y M9. Su principal 
+hallazgo es la fragilidad del flujo de datos del USV2 hacia la estación base, que no se manifiesta en sesiones 
+cortas y que, durante una misión, afectaría a la supervisión del seguidor, pero no a su navegación, que ejecuta 
+su propio autopiloto.
+
+% =====================================================================
+% 6.2.3 Prueba 3 (M7, M12) — versión condensada (sustituye al texto
+% actual completo; la Tabla 6.3 y la Figura 6.6 se mantienen como están)
+% =====================================================================
+
+\subsection{Prueba 3: verificación física de componentes (M7, M12)}
+\label{sec:resultados_p3}
+
+La prueba verifica, por censo, que la masa del hardware añadido a cada vehículo no compromete la flotabilidad de 
+la embarcación (M7) y que todos los conectores son accesibles sin desmontaje mayor (M12). Se realiza en el 
+laboratorio, con los dos vehículos completamente integrados. Los componentes se pesan por separado en una 
+báscula de mesa, con una resolución de 1~g y una capacidad de 5~kg, y cada vehículo completo se pesa en una 
+báscula de gancho, con una resolución de 5~g en el intervalo de 0 a 10~kg, dentro de un recipiente cuya masa se 
+resta como tara. Cada pesaje se repite cinco veces y se toma como resultado la media de las repeticiones, con 
+una incertidumbre igual a la resolución de la báscula empleada: $\pm$1~g en los componentes y $\pm$5~g en los 
+vehículos completos. La Figura~\ref{fig:basculas} muestra ambas básculas.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.38\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/pesa1.jpeg}
+    \caption{Báscula de gancho.}
+    \label{fig:bascula_gancho}
+\end{subfigure}
+\hspace{0.05\textwidth}
+\begin{subfigure}[b]{0.38\textwidth}
+    \centering
+    \includegraphics[width=\textwidth]{fig/pesa2.jpeg}
+    \caption{Báscula de mesa.}
+    \label{fig:bascula_mesa}
+\end{subfigure}
+\caption{Básculas empleadas en la Prueba~3.}
+\label{fig:basculas}
+\end{figure}
+
+La Tabla~\ref{tab:masas_p3} recoge la masa de los componentes añadidos a cada vehículo, excluidos los 
+que ya formaban parte de la plataforma original, como el autopiloto y las baterías de propulsión. Los componentes 
+que no han podido pesarse por separado se indican con su masa de la hoja de datos o con una estimación, para las 
+que no se dispone de una incertidumbre de medida. En los vehículos completos, la desviación típica de las cinco 
+repeticiones es de 4~g, inferior a la resolución de la báscula.
+
+\begin{table}[htbp]
+\centering
+\caption{Masa de los componentes añadidos a cada vehículo.}
+\label{tab:masas_p3}
+\begin{tabular}{|l|c|c|}
+\hline
+\textbf{Componente} & \textbf{USV1 (g) $\pm$1} & \textbf{USV2 (g) $\pm$1} \\
+\hline
+Batería Gens ace G-Tech 6S 2500 mAh & 814 & 407 \\
+\hline
+Ordenador a bordo (Jetson Nano) & 174 & --- \\
+\hline
+Bullet AC, sin carcasa & 29 & 29 \\
+\hline
+Inyector PoE & 41 & 41 \\
+\hline
+Antena SpiroNET & 12 & 12 \\
+\hline
+Cámara RealSense D455$^{a}$ & 116 & --- \\
+\hline
+Convertidor D42V110F18$^{a}$ & 15 & --- \\
+\hline
+Medidor I2C-INA-BM$^{a}$ & 4 & 4 \\
+\hline
+Soporte de la cámara$^{b}$ & 30 & --- \\
+\hline
+Cubierta de protección (dos piezas)$^{b}$ & 170 & 170 \\
+\hline
+Cableado, conectores y soportes$^{b}$ & 100 & 80 \\
+\hline
+\textbf{Masa añadida} & \textbf{1505} & \textbf{743} \\
+\hline
+\textbf{Masa total del vehículo (báscula de gancho)} & \textbf{8666 $\pm$ 5} & \textbf{7471 $\pm$ 5} \\
+\hline
+\multicolumn{3}{l}{\footnotesize La tolerancia de $\pm$1~g de las columnas corresponde a la báscula de mesa. $^{a}$~Hoja de datos. $^{b}$~Estimación.} \\
+\multicolumn{3}{l}{\footnotesize Los valores marcados con $^{a}$ y $^{b}$ no tienen incertidumbre de medida.}
+\end{tabular}
+\end{table}
+
+La masa añadida es de 1,51~kg en el USV1 y de 0,74~kg en el USV2, muy por debajo del valor marginal de M7 (5~kg) 
+y también del ideal (4~kg), por lo que ambos vehículos cumplen la métrica. De ella, 1070~g en el USV1 y 489~g en 
+el USV2 proceden de componentes pesados, con una incertidumbre conjunta de $\pm$5~g y $\pm$4~g, respectivamente, 
+y el resto, de hojas de datos y estimaciones. El resultado no depende de esas estimaciones: para que la masa 
+añadida del USV1 alcanzara el valor ideal, los componentes estimados tendrían que pesar casi 2,5~kg más de lo 
+previsto. La diferencia entre los dos vehículos procede, en primer lugar, de la segunda batería de la carga útil 
+del USV1, de 407~g, y, después, del ordenador a bordo, la cámara con su soporte y el convertidor, que solo lleva 
+el USV1, y de un cableado más extenso, necesario para conectarlos y para mantener la accesibilidad de los 
+conectores. La masa total medida, de 8,67~kg en el USV1 y de 7,47~kg en el USV2, supera en unos 1,1~kg y 0,6~kg, 
+respectivamente, la estimada en la Sección~\ref{subsec:masa_anadida}. Solo unos 0,1~kg de esa diferencia 
+corresponden a la masa añadida, principalmente por la cubierta de protección, que la estimación no incluía. 
+El resto procede de la plataforma: descontado el hardware añadido, los vehículos pesan 7,16~kg y 6,73~kg, frente 
+a la referencia de unos 6,2~kg del Apéndice~\ref{ap:diagnostico}, por lo que esa referencia infravalora la masa 
+de las plataformas actuales. Aun así, ambos vehículos se mantienen por debajo del margen de 10 a 12~kg 
+que el grupo recomienda no superar a partir de sus ensayos de lastre (Apéndice~\ref{ap:diagnostico}). 
+Como la prueba es un censo de todos los componentes, el resultado no requiere inferencia estadística 
+(Sección~\ref{sec:tratamiento_estadistico}).
+
+La accesibilidad de los conectores (M12) se verifica también por censo, inspeccionando uno a uno 
+los conectores de cada vehículo con la numeración de la Tabla~\ref{tab:lista_cables}. En ambos 
+vehículos, todos los conectores que se manipulan durante la operación, como los de las baterías, 
+el ordenador a bordo, la cámara, el inyector PoE y el radio, son accesibles desde el exterior a 
+través de los compartimentos del casco, sin retirar la cubierta. La única diferencia entre los 
+dos vehículos es la posición de la batería de la carga útil, que en el USV2 se sitúa en la sección 
+de alto nivel, desde donde alimenta los niveles alto y medio, y mantiene el mismo acceso. La 
+cubierta solo debe retirarse para intervenir en el nivel inferior, donde se encuentran los 
+componentes de la propulsión, una operación que se limita a soltar sus tornillos y que no 
+constituye un desmontaje mayor. Las Figuras~\ref{fig:resultados_m12_a} y~\ref{fig:resultados_m12_b} 
+muestran el acceso a cada nivel, común a los dos vehículos.
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m12_3.jpeg}
+    \caption{Nivel alto, con la cubierta retirada.}
+    \label{fig:m12_alto}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m12_1.jpeg}
+    \caption{Radio Bullet AC y su conexión Ethernet.}
+    \label{fig:m12_radio}
+\end{subfigure}
+\caption{Acceso a los conectores del nivel alto en la Prueba~3 (M12), común a los dos vehículos.}
+\label{fig:resultados_m12_a}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m12_4.jpeg}
+    \caption{Conectores de la batería de la carga útil.}
+    \label{fig:m12_bateria_carga}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m12_5.jpeg}
+    \caption{Conectores de la batería de propulsión.}
+    \label{fig:m12_bateria_propulsion}
+\end{subfigure}
+\caption{Acceso a los conectores de las baterías en la Prueba~3 (M12), común a los dos vehículos.}
+\label{fig:resultados_m12_b}
+\end{figure}
+
+\newpage
+
+\subsection{Prueba 4: mecanismos de recuperación ante fallos (M10)}
+\label{sec:res_p4_341}
+
+La prueba se realiza en el exterior del campus, con ambos vehículos en tierra, armados y sin hélices, 
+y una misión coordinada en curso en cada caso. Como los vehículos no avanzan, 
+el USV1 permanece en navegación hacia su primer punto, que es la situación en la que debe actuar cada mecanismo. 
+
+Se presentan tres condiciones propias de esta prueba. Primero, junto a los edificios el receptor GNSS del USV1 
+no alcanzaba la precisión mínima que exige el EKF (precisión horizontal de 5,9~m frente a un límite de 5~m), 
+por lo que se desactivó temporalmente su comprobación de calidad (\texttt{EK3\_GPS\_CHECK}) y se restauró al 
+terminar. Segundo, la batería baja se simuló elevando el umbral del USV2 a 23,5~V, por encima de su tensión 
+real (22,6~V), y se restauró a 21~V después. Tercero, el radioenlace RFD900x no estuvo disponible, por lo 
+que no se provocaron los fallos que dependen de él; además, la pérdida de la señal de la emisora no se 
+incluyó en la jornada de prueba. Los tiempos se midieron en los registros (bag, telemetría a 
+1~Hz y registros de la Jetson) desde la primera evidencia del fallo, es decir, el último dato válido o el 
+cambio de modo, hasta la reacción. La Tabla~\ref{tab:p4_casos} resume los casos. Los registros de todos los 
+casos, incluidos los descartados, y los parámetros de los autopilotos se encuentran en las carpetas 
+\texttt{tests/3.4.1\_P4\_recovery\_M10} y \texttt{configuration} del repositorio (Apéndice~\ref{ap:repositorio}).
+
+\begin{table}[htbp]
+\centering
+\caption{Casos de fallo provocados en la Prueba 4 y respuesta del sistema.}
+\label{tab:p4_casos}
+\small
+\begin{tabular}{|p{2.6cm}|p{2.4cm}|p{6.2cm}|c|c|}
+\hline
+\textbf{Caso} & \textbf{Fallo provocado} & \textbf{Respuesta observada} & \textbf{Mec.} & \textbf{¿Esperada?} \\
+\hline
+Toma manual del USV1 & Emisora a MANUAL & El USV1 pasa a MANUAL; \texttt{mision\_usv1} lo detecta en 0,08~s y el coordinador pone el USV2 en HOLD a los 0,1~s & 4 (y 3) & Sí \\
+\hline
+Toma manual del USV2 & Emisora a MANUAL & El USV2 pasa a MANUAL; el coordinador lo detecta a los 6,2~s (persistencia de 6~s) y pone el USV1 en HOLD a los 6,3~s & 4 (y 3) & Sí \\
+\hline
+Fallo del ordenador del USV1 & Parada de los nodos de la Jetson & El coordinador detecta la pérdida del servidor de misión a los 5,5~s aproximadamente y pone el USV2 en HOLD; el USV1, sin consignas, permanece en Guided en su último objetivo, como prevé el diseño, y se desarma desde la estación base al restablecerse la Jetson & 3 & Sí \\
+\hline
+Pérdida de la red local & Corte de alimentación del Rocket & Vigilancia de la Jetson: USV1 en HOLD a los 5,2~s y en RTL a los 30,1~s. El coordinador detecta la pérdida a los 5,1~s; el USV2, sin enlace, conserva su último objetivo & 3 & Sí \\
+\hline
+Degradación del posicionamiento del USV1 (4 repeticiones) & GNSS cubierto con un objeto metálico & En 3 de 4, el autopiloto pasa el USV1 a HOLD, de forma compatible con el failsafe del EKF; en 1 de 4, \texttt{mision\_usv1} detecta la pérdida de la posición (3,3~s sin datos) y aplica HOLD. En las 4, el USV2 queda en HOLD entre 0,1 y 0,3~s después & 2~y~3 & Sí \\
+\hline
+Batería baja del USV2 & Umbral elevado por encima de la tensión real & El USV2 pasa a RTL por su failsafe de batería; el coordinador lo detecta a los 6,2~s y pone el USV1 en HOLD a los 6,3~s & 2~y~3 & Sí \\
+\hline
+Pérdida de la señal de la emisora & No realizado & No se incluyó en la jornada de prueba; la acción está configurada (\texttt{FS\_THR\_ENABLE = 1}), pero no se provocó & 2 & No evaluado \\
+\hline
+Pérdida del RFD900x o de ambos enlaces & No realizado & Radioenlace RFD900x no disponible el día de la prueba (falta de equipo) & 1 & No evaluado \\
+\hline
+\end{tabular}
+\end{table}
+
+La Tabla~\ref{tab:p4_mecanismos} agrupa el resultado por mecanismo. Los mecanismos 2, 3 y 4 actuaron 
+correctamente en todos los casos en que intervinieron; el mecanismo 1 no se evaluó por no disponer del 
+radioenlace RFD900x el día de la prueba. Con tres de cuatro mecanismos verificados, se cumple el criterio 
+de M10.
+
+\begin{table}[htbp]
+\centering
+\caption{Resultado de M10 por mecanismo de recuperación.}
+\label{tab:p4_mecanismos}
+\begin{tabular}{|p{5.6cm}|p{5.4cm}|c|}
+\hline
+\textbf{Mecanismo} & \textbf{Casos en que intervino} & \textbf{Resultado} \\
+\hline
+1. Enlace redundante y estación de respaldo & --- (sin equipo) & No evaluado \\
+\hline
+2. Acciones de seguridad del autopiloto & Batería baja, posicionamiento (emisora sin evaluar) & Correcto \\
+\hline
+3. Supervisión del coordinador y de la Jetson & Todos los realizados & Correcto \\
+\hline
+4. Recuperación manual & Toma manual & Correcto \\
+\hline
+\multicolumn{2}{|l|}{\textbf{Mecanismos verificados}} & \textbf{3 de 4} \\
+\hline
+\end{tabular}
+\end{table}
+
+El mecanismo 4 se observó también en el agua durante las misiones en campo, en las que el operador tomó el 
+mando manual de los vehículos en cinco ocasiones (cuatro en el USV1 y una en el USV2) y los recuperó con la 
+emisora (Figura~\ref{fig:p4_emisora_lago}). Al tratarse de un censo de los mecanismos de recuperación, el 
+resultado no requiere inferencia estadística (Sección~\ref{sec:tratamiento_estadistico}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.68\textwidth]{fig/Pruebas/prueba_m10_rc.jpeg}
+\caption{Recuperación manual de un vehículo con la emisora durante las pruebas en el lago.}
+\label{fig:p4_emisora_lago}
+\end{figure}
+
+Los tiempos de respuesta están determinados por las ventanas de persistencia configuradas: 5~s para la 
+pérdida de enlace, 6~s para los cambios de modo del USV2 y 30~s para el RTL del USV1. Los eventos del USV1 
+que detecta \texttt{mision\_usv1} a bordo se resuelven en décimas de segundo, mientras que los del USV2 
+dependen de la ventana de 6~s del coordinador, que evita falsas alarmas cuando el conmutador de la emisora 
+pasa por AUTO antes de llegar a MANUAL. Ante la pérdida de la red local, el coordinador intentó poner el USV2 
+en HOLD sin poder confirmarlo, porque el USV2 no tenía enlace; el USV2 conserva su último objetivo y se detiene 
+al alcanzarlo, como prevé la Tabla~\ref{tab:respuesta_fallos}. En cambio, el RTL del USV2 ante la pérdida de 
+ambos enlaces, previsto en la Sección~\ref{subsec:mecanismos_sistema}, no está activo en la configuración final, ya que 
+su failsafe de comunicación con las estaciones (\texttt{FS\_GCS\_ENABLE}) se mantuvo desactivado: MAVROS no 
+se identifica ante el autopiloto como estación de tierra, y activarlo habría detenido el vehículo cada vez 
+que se desconectara la estación de respaldo. Por último, la 
+atribución del HOLD del autopiloto al failsafe del EKF se basa en la degradación de la posición estimada 
+observada en la telemetría con el vehículo inmóvil; los registros internos del autopiloto no se 
+descargaron.
+
+
+\newpage
+
+% ======================================================================
+% Capítulo 6 — Sección 6.3 (apertura) y Prueba 1 de la 3.4.2 (M8)
+% Fuentes (25/11/2026, equipo DESKTOP-472QV02):
+%   USV2: m8_rec1_20261125_173323 (.log/.csv), m8_rec1_20261125_174127,
+%         m8_rec1_20261125_174421
+%   USV1: m8_rec1_20261125_180359, m8_rec1_20261125_180413
+%         (la cabecera indica "vehículo: USV2" por el valor por defecto
+%          del medidor; corresponden al Bullet del USV1)
+%   Capturas: m8_airos_exito.png (17:54), m8_airos_fallo.png (17:45)
+%   RTT: se excluyen 4 valores anómalos (~1,8e13 ms) por saltos del reloj
+%   del equipo de la base; la disponibilidad excluye los segundos ESPERANDO.
+% ======================================================================
+
+\section{Resultados de pruebas de integración entre módulos}
+\label{sec:resultados_integracion}
+
+Esta sección presenta los resultados de las pruebas de la Sección~\ref{subsec:pruebas_integracion}, que 
+verifican el alcance del canal principal de comunicación y la integración física del hardware en la 
+embarcación. Sus registros se encuentran también en la carpeta \texttt{tests} del repositorio.
+
+\subsection{Prueba 1: alcance de comunicación (M8)}
+\label{sec:resultados_m8}
+
+La prueba caracteriza el alcance del canal principal entre la estación base y cada vehículo. El radio 
+Rocket de la estación base permanece fijo, con la configuración de campo de la 
+Sección~\ref{subsec:enlace_principal}, mientras un operador se aleja a pie con el autopiloto, el 
+radio Bullet AC del vehículo y su batería, y un segundo operador, en la base, supervisa el enlace 
+(Figura~\ref{fig:montaje_m8}). En la estación base, el medidor de alcance envía una consulta por segundo 
+al vehículo a través del enlace, registra el tiempo de ida y vuelta (RTT) de cada respuesta y considera 
+perdido el enlace tras 5~s seguidos sin respuesta. Como el autopiloto no dispone de posición en estas 
+condiciones, la distancia a la base se obtiene marcando sobre la imagen satelital de Google Maps el 
+punto en que se encuentra el operador y se introduce en el medidor como marca de distancia. Además, se 
+registra la interfaz del Rocket, que muestra la señal recibida en cada extremo y la capacidad del enlace.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/prueba_m8_base.jpeg}
+        \caption{Estación base}
+        \label{fig:m8_base}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}{0.48\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/prueba_m8_1.jpeg}
+        \caption{Equipo portátil del vehículo}
+        \label{fig:m8_portatil}
+    \end{subfigure}
+    \caption{Montaje de la prueba de alcance: Rocket Prism 5AC en la estación base y autopiloto, radio 
+    Bullet AC, inyector PoE y batería de la carga útil transportados por el operador.}
+    \label{fig:montaje_m8}
+\end{figure}
+
+La prueba se realiza con los dos vehículos, con tres recorridos de distancia creciente por cada uno. 
+El medidor conserva el registro por segundo de un recorrido completo del USV2, desde la base hasta la 
+pérdida del enlace y de vuelta, y de un tramo de 120~m de un recorrido del USV1. Los demás recorridos 
+se verifican por observación directa del segundo operador y de la interfaz del Rocket, sin registro por 
+segundo, por lo que no se emplean como datos. Siguiendo el criterio conservador de la 
+Sección~\ref{subsec:pruebas_integracion}, M8 se toma como el alcance mínimo verificado con registro. Al 
+tratarse de una magnitud continua y no de una proporción, se describe con la disponibilidad del enlace, 
+es decir, la proporción de segundos con respuesta, y con la mediana y el percentil~95 del RTT en cada 
+tramo de distancia (Sección~\ref{sec:tratamiento_estadistico}). La Tabla~\ref{tab:resultados_m8} recoge 
+estos valores.
+
+\begin{table}[!htb]
+\centering
+\caption{Disponibilidad y tiempo de ida y vuelta del canal principal por tramo de distancia.}
+\label{tab:resultados_m8}
+\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{|>{\raggedright\arraybackslash}p{1.5cm}|>{\raggedright\arraybackslash}X|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{2.6cm}|>{\centering\arraybackslash}p{1.6cm}|>{\centering\arraybackslash}p{1.6cm}|}
+\hline
+\textbf{Vehículo} & \textbf{Tramo} & \textbf{Segundos} & \textbf{Disponibilidad} & \textbf{RTT mediana (ms)} & \textbf{RTT p95 (ms)} \\ \hline
+USV2 & Ida, 0--190~m & 264 & 98,5~\% & 24,4 & 35,2 \\ \hline
+USV2 & Ida, 190--322~m & 170 & 100~\% & 24,8 & 34,6 \\ \hline
+USV2 & Ida, 322--341~m & 68 & 86,8~\% & 28,6 & 424,5 \\ \hline
+USV2 & Zona límite, 341--360~m & 240 & 26,3~\% & 609,4 & 7955,6 \\ \hline
+USV2 & Vuelta, de unos 350 a 195~m & 110 & 100~\% & 23,4 & 33,9 \\ \hline
+USV1 & De 120 a 40~m & 108 & 100~\% & 25,2 & 37,3 \\ \hline
+\end{tabularx}
+\end{table}
+
+En el recorrido del USV2, el enlace se mantiene con una disponibilidad del 98,5~\% al 100~\% y un RTT 
+mediano de unos 25~ms hasta los 322~m. En ese tramo solo se produce una pérdida, a unos 150~m según la 
+interpolación entre las marcas de 0 y 190~m, que dura 5,4~s y se recupera en el segundo siguiente. 
+Coincide con el paso del operador por detrás de un árbol. Entre 322 y 341~m el enlace se degrada: 
+aparecen cortes de 2 y 3~s y picos de RTT de varios cientos de milisegundos, y a los 341~m se produce la 
+primera pérdida sostenida. Entre 341 y 360~m el enlace se pierde y se recupera de forma intermitente, 
+con una disponibilidad del 26,3~\%. Durante la vuelta, por debajo de unos 350~m, el enlace se 
+restablece y recupera los valores del tramo inicial. En el USV1, el tramo registrado, de 120 a 40~m, se 
+completa sin ninguna pérdida y con un RTT mediano de 25,2~ms, equivalente al del USV2 a la misma 
+distancia. La Figura~\ref{fig:m8_airos} muestra la interfaz del Rocket con el enlace en buen estado y 
+cerca de su pérdida.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}{0.9\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/m8_airos_exito.png}
+        \caption{Enlace establecido: señal de $-59$/$-55$~dBm y capacidad de 29,9/37,1~Mbit/s}
+        \label{fig:m8_airos_exito}
+    \end{subfigure}
+    
+    \vspace{0.3cm}
+    \begin{subfigure}{0.9\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/m8_airos_fallo.png}
+        \caption{Enlace cerca de la pérdida: señal de $-88$/$-86$~dBm y capacidad de 1,07/0,88~Mbit/s}
+        \label{fig:m8_airos_fallo}
+    \end{subfigure}
+    \caption{Interfaz del Rocket Prism 5AC con el Bullet AC del USV1 durante la prueba de alcance. La 
+    distancia indicada por la interfaz es el valor de ajuste de los tiempos de espera del protocolo y no 
+    una medida.}
+    \label{fig:m8_airos}
+\end{figure}
+
+El alcance mínimo verificado con registro es, por tanto, de al menos 120~m en el USV1 y de 322~m de enlace 
+estable en el USV2, con la primera pérdida sostenida a 341~m. Ambos superan el valor marginal de 100~m de M8, 
+pero no el valor ideal de 1000~m. Como M8 es una distancia y se obtiene de un único recorrido completo, no se 
+le aplica una prueba de hipótesis, sino que se toma como el alcance mínimo observado 
+(Sección~\ref{sec:tratamiento_estadistico}). La conclusión es, aun así, robusta: la incertidumbre de las marcas de distancia, 
+de algunos metros, es muy inferior al margen de 222~m que separa el alcance estable del USV2 del valor marginal. 
+Además, hasta los 322~m el enlace responde en 430 de 434~s (99,1~\%, IC del 95~\%: 97,7--99,6~\%), por lo que 
+dentro de ese alcance el canal se mantiene disponible de forma prácticamente continua. 
+
+Las pérdidas no se deben al límite de los equipos, sino a la vegetación situada entre la base y el 
+operador. Tanto la pérdida puntual a unos 150~m como la 
+zona intermitente a partir de 341~m coinciden con tramos de arbolado, y el patrón observado, con un 
+enlace que se pierde y se recupera según el operador queda detrás de los árboles o sale de ellos, es 
+el de una obstrucción de la línea de vista y no el de una señal que se atenúa de forma progresiva con 
+la distancia. La Figura~\ref{fig:m8_trayectos} lo ilustra: el trayecto hasta el punto de la primera 
+pérdida atraviesa una zona de arbolado denso, mientras que en campo abierto el enlace se mantiene sin 
+cortes. A 5,5~GHz, el follaje absorbe buena parte de la señal y obstruye la primera zona de Fresnel, 
+por lo que el alcance medido corresponde al de un entorno con obstáculos y es inferior al que el 
+enlace alcanza con visión directa.
+
+\begin{figure}[!htb]
+    \centering
+    \begin{subfigure}{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/prueba_m8_ubi1.jpeg}
+        \caption{Tramo de 205~m en campo abierto}
+        \label{fig:m8_ubi1}
+    \end{subfigure}
+    \hspace{0.5cm}
+    \begin{subfigure}{0.4\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/prueba_m8_ubi2.jpeg}
+        \caption{Trayecto de 343~m con arbolado}
+        \label{fig:m8_ubi2}
+    \end{subfigure}
+    \caption{Distancias medidas sobre la imagen satelital entre la estación base y el operador.}
+    \label{fig:m8_trayectos}
+\end{figure}
+
+El resultado tiene tres limitaciones. La primera es que solo parte de los recorridos cuenta con registro 
+por segundo, por lo que el alcance mínimo de M8 descansa sobre un único recorrido completo y un tramo 
+de otro. La segunda es que la distancia procede de marcas sobre la imagen satelital y no del receptor 
+GNSS, con una incertidumbre del orden de algunos metros por marca, y la posición de la pérdida puntual 
+a unos 150~m se obtiene por interpolación. La tercera es que la prueba se realiza en tierra, a la 
+altura del operador, y no desde la embarcación. Ninguna afecta al cumplimiento del valor marginal, que 
+se supera con margen en los dos vehículos. Además, las pruebas en el agua de la 
+Sección~\ref{subsec:pruebas_sistema} se desarrollan a menos de 150~m de la base, en un lago abierto 
+sin vegetación intermedia, es decir, dentro del intervalo en el que el enlace del USV2 mantiene una 
+disponibilidad del 98,5 al 100~\% y un RTT de unos 25~ms incluso con árboles.
+
+% La validación del enlace durante las misiones de navegación se presenta en la Sección~\ref{sec:resultados_sistema}.
+
+\subsection{Prueba 2: modificación del casco y estabilidad (M11)}
+\label{sec:resultados_m11}
+
+La prueba verifica, por censo, que la integración del hardware no modifica la estructura del casco 
+ni compromete la estabilidad de la embarcación. Se realiza en el lago descrito en la 
+Sección~\ref{sec:montaje_experimental}, con los dos vehículos completamente integrados, con todas 
+sus baterías y con la carga útil montada, y antes de cualquier misión autónoma. Consta de una 
+inspección del casco y de su comportamiento a flote, y de una verificación de su estabilidad 
+a flote con la carga completa.
+
+La inspección confirma que ninguno de los dos cascos presenta modificaciones estructurales. Todo el 
+hardware añadido se aloja en los compartimentos existentes o se fija sobre la placa de cubierta 
+original, y los elementos exteriores, como las antenas y los soportes, se montan sobre la cubierta 
+sin perforar ni recortar el casco. A flote, con la carga completa, los dos vehículos permanecen 
+adrizados, sin escora apreciable, con la línea de flotación por debajo de las bandas laterales y 
+sin entrada de agua durante la permanencia en el lago. Las Figuras~\ref{fig:m11_flota} 
+muestra ambos vehículos en el agua con toda la carga montada, y las Figuras~\ref{fig:resultados_m11_a} 
+y~\ref{fig:resultados_m11_b}, el detalle de cada uno.
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}[b]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=7cm,keepaspectratio]{fig/Pruebas/prueba_m11_usvs_1.jpeg}
+    \caption{Vista desde el muelle.}
+    \label{fig:m11_usvs_1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.45\textwidth}
+    \centering
+    \includegraphics[width=\textwidth,height=7cm,keepaspectratio]{fig/Pruebas/prueba_m11_usvs_2.jpeg}
+    \caption{Vista desde popa.}
+    \label{fig:m11_usvs_2}
+\end{subfigure}
+\caption{USV1 y USV2 a flote con toda la carga montada (Prueba~2, M11).}
+\label{fig:m11_flota}
+\end{figure}
+
+
+\clearpage
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m11_usv1_1.jpeg}
+    \caption{USV1, vista de popa.}
+    \label{fig:m11_usv1_1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m11_usv1_2.jpeg}
+    \caption{USV1, vista superior.}
+    \label{fig:m11_usv1_2}
+\end{subfigure}
+\caption{Detalle del USV1 a flote: el casco conserva su forma original y la carga se aloja en los compartimentos y sobre la placa de cubierta.}
+\label{fig:resultados_m11_a}
+\end{figure}
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m11_usv2_1.jpeg}
+    \caption{USV2, vista de proa.}
+    \label{fig:m11_usv2_1}
+\end{subfigure}
+\hfill
+\begin{subfigure}[b]{0.48\textwidth}
+    \centering
+    \includegraphics[width=\linewidth,height=9cm,keepaspectratio]{fig/Pruebas/prueba_m11_usv2_2.jpeg}
+    \caption{USV2, vista lateral.}
+    \label{fig:m11_usv2_2}
+\end{subfigure}
+\caption{Detalle del USV2 a flote: el casco conserva su forma original y la carga se aloja en los compartimentos y sobre la placa de cubierta.}
+\label{fig:resultados_m11_b}
+\end{figure}
+\clearpage
+
+Además, al aplicar una perturbación lateral sobre la cubierta y soltarla, ambos vehículos recuperan su 
+posición adrizada sin oscilaciones prolongadas, lo que indica una estabilidad positiva con la carga 
+completa. La masa añadida, de 1,51~kg en el USV1 y de 0,74~kg en el USV2 (Sección~\ref{sec:resultados_p3}), 
+representa el 17~\% y el 10~\% de la masa del vehículo, respectivamente, y se sitúa sobre la 
+placa de cubierta y en los compartimentos centrales, por lo que no desplaza de forma apreciable el 
+centro de gravedad lateral.
+
+Como los dos cascos se mantienen sin modificaciones estructurales y los dos vehículos se comportan de 
+forma estable a flote con la carga completa, M11 se cumple. Al tratarse de un censo de los dos 
+vehículos, el resultado no requiere inferencia estadística 
+(Sección~\ref{sec:tratamiento_estadistico}).
+
+\newpage
+
+% =========================================================================
+% Capítulo 6 — Sección 6.4 Resultados de la validación del sistema completo
+% =========================================================================
+
+\section{Resultados de la validación del sistema completo}
+\label{sec:res_validacion}
+
+Esta sección presenta los resultados de las pruebas de la Sección~\ref{subsec:pruebas_sistema}, que validan la flota completa 
+en el lago descrito en la Sección~\ref{sec:montaje_experimental}. Ambas pruebas comparten las mismas misiones: se 
+lanzaron nueve, con rutas de entre 6 y 48 puntos de muestreo por vehículo, que suman 28,3~min de navegación 
+cooperativa. Para que las misiones no se interrumpieran por falsas alarmas, durante estas misiones se desactivaron 
+en ambos vehículos las acciones de seguridad del autopiloto, incluida la de pérdida de la emisora, salvo la de 
+batería baja, que se mantuvo junto con el mando manual de la emisora como medio de recuperación ante una 
+emergencia (Sección~\ref{sec:problemas}). Las paradas se realizaron, por tanto, desde el coordinador o con la 
+emisora. La Tabla~\ref{tab:misiones_lago} resume cada misión y la Figura~\ref{fig:lago_misiones} muestra la 
+flota durante estas misiones. 
+
+\begin{table}[htbp]
+\centering
+\caption{Misiones de la validación en el lago y resultados por misión.}
+\label{tab:misiones_lago}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{1.9cm}|c|c|c|c|c|>{\raggedright\arraybackslash}p{3.9cm}|}
+\hline
+\multirow{2}{*}{\textbf{Misión}} & \multirow{2}{*}{\textbf{Duración}} & \multicolumn{2}{c|}{\textbf{M4 ($\leq$2~m)}} & \multicolumn{2}{c|}{\textbf{M6 (puntos)}} & \multirow{2}{*}{\textbf{Incidencia}} \\
+\cline{3-6}
+& & \textbf{USV1} & \textbf{USV2} & \textbf{USV1} & \textbf{USV2} & \\
+\hline
+Inicial & 3,3~min & 136/151 & 115/120 & 6/6 & 6/6 & --- \\
+\hline
+Larga (3~intentos) & 0,8~min & 44/44 & 1/1 & 0/144 & 0/144 & Canceladas antes del primer punto por obstáculos en la ruta, como el muelle. Excluidas de M6 (Sección~\ref{sec:res_p2_343}) \\
+\hline
+Ampliada & 2,9~min & 164/173 & 73/125 & 5/6 & 2/6 & Detenida por riesgo de enganche con la vegetación de la orilla \\
+\hline
+25 puntos & 3,5~min & 154/170 & 154/160 & 25/25 & 25/25 & --- \\
+\hline
+Trayectoria 2 & 3,5~min & 171/189 & 168/176 & 7/7 & 6/7 & Contacto con el muelle por un punto mal situado en la ruta; parada de emergencia \\
+\hline
+Zigzag & 11,1~min & 452/479 & 408/459 & 22/22 & 22/22 & --- \\
+\hline
+Espiral & 3,3~min & 132/151 & 38/44 & 8/8 & 3/8 & Detenida por el operador al volver el USV1 a su punto final \\
+\hline
+\textbf{Total} & \textbf{28,3~min} & \textbf{1253/1357} & \textbf{957/1085} & \textbf{73/74}\textsuperscript{a} & \textbf{64/74}\textsuperscript{a} & \\
+\hline
+\end{tabular}
+
+\vspace{0.15cm}
+\begin{minipage}{\linewidth}
+\footnotesize \textsuperscript{a}~Los totales de M6 excluyen los tres intentos de la misión larga (criterio revisado, Sección~\ref{sec:res_p2_343}).
+\end{minipage}
+\end{table}
+
+
+La Figura~\ref{fig:rutas_lago} muestra las rutas planificadas de tres de ellas, y el resto se recoge en el 
+repositorio del proyecto (Apéndice~\ref{ap:repositorio}).
+
+\begin{figure}[!htbp]
+\centering
+\begin{subfigure}{0.8\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/ruta_trayectoria2.png}
+\caption{Trayectoria 2.}
+\label{fig:ruta_t2}
+\end{subfigure}
+
+\vspace{0.3cm}
+
+\begin{subfigure}{0.8\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/ruta_25puntos.png}
+\caption{25 puntos.}
+\label{fig:ruta_25p}
+\end{subfigure}
+
+\vspace{0.3cm}
+
+\begin{subfigure}{0.8\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/ruta_zigzag.png}
+\caption{Zigzag.}
+\label{fig:ruta_zigzag}
+\end{subfigure}
+\caption{Rutas planificadas de tres misiones de validación en Mission Planner, junto al muelle de la estación base.}
+\label{fig:rutas_lago}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\begin{subfigure}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/pruebas_m4_m5_m6_2.jpeg}
+\caption{Navegación en columna del líder y el seguidor.}
+\label{fig:lago_columna}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/pruebas_m4_m5_m6_1.jpeg}
+\caption{Flota junto al muelle.}
+\label{fig:lago_obstaculos}
+\end{subfigure}
+\hfill
+\begin{subfigure}{0.32\textwidth}
+\centering
+\includegraphics[width=\textwidth]{fig/Pruebas/pruebas_m4_m5_m6_4.jpeg}
+\caption{Navegación próxima a la vegetación de la orilla.}
+\label{fig:lago_vegetacion}
+\end{subfigure}
+\caption{Flota durante las misiones de validación en el lago.}
+\label{fig:lago_misiones}
+\end{figure}
+
+\subsection{Prueba 1: navegación cooperativa por waypoints (M4, M5)}
+\label{sec:res_p1_343}
+
+El error transversal se calcula a 1~Hz respecto al tramo activo de cada vehículo, con la posición 
+estimada por su autopiloto, mientras navega en modo Guided hacia un punto. En el seguidor se excluyen 
+los intervalos de espera definidos en la Sección~\ref{subsec:medicion_desempeno}. Se obtienen 1357 posiciones del 
+USV1 y 1085 del USV2, muy por encima de las 50 que exige el tamaño de muestra. Como el error crece de 
+forma sistemática al iniciar cada giro, cuando el objetivo pasa al punto siguiente con el vehículo 
+todavía orientado según el tramo anterior, se calcula también excluyendo las posiciones situadas a 
+menos de un radio de aceptación del punto recién alcanzado. Esta segunda versión es complementaria y 
+no sustituye al criterio de la Sección~3.4.3. La Tabla~\ref{tab:m4_m5} recoge los resultados.
+
+\begin{table}[htbp]
+\centering
+\caption{Resultados de la Prueba 1 de validación (M4 y M5).}
+\label{tab:m4_m5}
+\begin{tabular}{|l|l|c|c|c|}
+\hline
+\textbf{Métrica} & \textbf{Vehículo} & \textbf{Muestras válidas} & \textbf{Proporción (IC del 95~\%)} & \textbf{Valor $p$} \\
+\hline
+\multirow{2}{*}{M4} & USV1 & 1253/1357 & 92,3~\% (90,8--93,6~\%) & 0,002$^{a}$ \\
+\cline{2-5}
+& USV2 & 957/1085 & 88,2~\% (86,1--90,0~\%) & 0,029$^{b}$ \\
+\hline
+\multirow{2}{*}{M4 sin giros} & USV1 & 701/716 & 97,9~\% (96,6--98,7~\%) & $<$0,001$^{a}$ \\
+\cline{2-5}
+& USV2 & 535/606 & 88,3~\% (85,5--90,6~\%) & 0,092$^{b}$ \\
+\hline
+\multirow{2}{*}{M5} & USV1 & 1773/1773 & 100~\% (99,8--100~\%) & $<$0,001$^{a}$ \\
+\cline{2-5}
+& USV2 & 1773/1773 & 100~\% (99,8--100~\%) & $<$0,001$^{a}$ \\
+\hline
+\multicolumn{5}{l}{\footnotesize $^{a}$ Prueba complementaria, $H_1: p > 0{,}90$. $^{b}$ $H_1: p < 0{,}90$.}
+\end{tabular}
+\end{table}
+
+El USV1 cumple M4: el 92,3~\% de sus posiciones tiene un error transversal de 2~m o menos. La prueba principal 
+no rechaza $H_0$ y la complementaria la rechaza ($p = 0{,}002$), y el intervalo de confianza (90,8--93,6~\%) 
+queda por encima del valor marginal. Sin embargo, como su límite inferior se aleja menos de un punto del 90~\% y 
+las posiciones consecutivas están correlacionadas, esta superación debe interpretarse con cautela 
+(Sección~\ref{sec:tratamiento_estadistico}). El valor ideal, de 0,5~m, queda lejos. El USV2 no cumple M4: el 
+88,2~\% de sus posiciones queda por debajo del 90~\% que exige la Sección~\ref{subsec:pruebas_sistema}. La prueba principal rechaza 
+$H_0$ ($p = 0{,}029$), pero el valor $p$ es próximo al nivel de significancia y el límite superior del 
+intervalo (86,1--90,0~\%) coincide con el valor marginal, por lo que, con muestras correlacionadas, este 
+incumplimiento no puede considerarse estadísticamente robusto: el resultado no alcanza el criterio, aunque los 
+datos no permiten afirmar con seguridad que la proporción real del USV2 sea inferior al 90~\%. Por la misma 
+razón, la diferencia entre ambos vehículos (prueba exacta de Fisher, $p < 0{,}001$) indica una tendencia 
+clara, pero no una diferencia cuantificada con precisión.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{fig/Pruebas/grafica_trayectoria2.png}
+    \caption{Trayectorias planificada y real de ambos vehículos en la misión Trayectoria 2.}
+    \label{fig:tray_t2}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/Pruebas/grafica_error_trayectoria2.png}
+    \caption{Error transversal de ambos vehículos en la misión Trayectoria 2.}
+    \label{fig:error_t2}
+\end{figure}
+
+Las Figuras~\ref{fig:tray_t2} y~\ref{fig:error_t2} muestran la trayectoria y el error transversal 
+de la misión Trayectoria 2, de siete puntos y 3,5~min. 
+El patrón se repite en cada punto: el error supera los 2~m al iniciar el giro, primero en el USV1 y unos 
+segundos después en el USV2, y desciende por debajo de 1,5~m en el tramo recto siguiente. Sin las zonas de giro, 
+el USV1 cumple el umbral en 140 de 141 posiciones y el USV2 en todas. Como la separación entre los vehículos no 
+baja de 10~m, el seguidor no se detiene durante la misión. En el último tramo, un punto mal situado en la ruta 
+lleva al USV1 a entrar en contacto con el muelle, y sus posiciones posteriores se excluyen del cálculo.
+
+\begin{figure}[H]
+    \centering
+    \includegraphics[width=0.60\textwidth]{fig/Pruebas/grafica_trayectoria_25puntos.png}
+    \caption{Trayectorias planificada y real de ambos vehículos en la misión de 25 puntos.}
+    \label{fig:tray_25p}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=\textwidth]{fig/Pruebas/grafica_error_25puntos.png}
+    \caption{Error transversal de ambos vehículos en la misión de 25 puntos.}
+    \label{fig:error_25p}
+\end{figure}
+
+La misión de 25 puntos (Figuras~\ref{fig:tray_25p} y~\ref{fig:error_25p}), completada por ambos vehículos, presenta el error más bajo 
+de la campaña, con un máximo de 2,9~m en el USV1 y de 2,3~m en el USV2. Al estar los puntos más próximos entre 
+sí, la mayor parte de las posiciones se encuentra en zona de giro, y aun así ambos vehículos superan el 90~\% de 
+posiciones dentro del umbral.
+
+\begin{figure}[htbp]
+    \centering
+    \includegraphics[width=0.60\textwidth]{fig/Pruebas/grafica_trayectoria_zigzag.png}
+    \caption{Trayectorias planificada y real de ambos vehículos en la misión en zigzag.}
+    \label{fig:tray_zz}
+\end{figure}
+
+\begin{figure}[htbp]
+    \centering
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/grafica_error_zigzag_a.png}
+        \caption{De 0 a 335~s.}
+        \label{fig:error_zz_a}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+    \begin{subfigure}[b]{\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{fig/Pruebas/grafica_error_zigzag_b.png}
+        \caption{De 336 a 665~s.}
+        \label{fig:error_zz_b}
+    \end{subfigure}
+    \caption{Error transversal de ambos vehículos en la misión en zigzag.}
+    \label{fig:error_zz}
+\end{figure}
+
+La misión en zigzag (Figuras~\ref{fig:tray_zz} y~\ref{fig:error_zz}), de 22 puntos y 11,1~min, es la más larga y la que más exige al 
+seguidor. El USV1 mantiene el patrón de las misiones anteriores, con el error concentrado en los giros, y cumple 
+el umbral en el 94,4~\% de sus posiciones. El USV2, en cambio, queda en el 88,9~\%, y excluir los giros no 
+mejora su resultado (86,9~\%). La causa son las diez detenciones por separación de la misión: durante cada una, 
+el seguidor deriva, y al reanudar la marcha parte ya desplazado de la línea, de modo que su error empieza por 
+encima de 2~m fuera de cualquier giro, como a los 95, 205, 233 y 430~s. Esta última reanudación produce 
+el error máximo de la misión, de 4,8~m. Estas desviaciones del seguidor respecto a la ruta son visibles en la 
+Figura~\ref{fig:tray_zz}, entre los puntos 2 y 16.
+
+Las trayectorias y el error transversal de las demás misiones se encuentran en la carpeta 
+\texttt{figures/lake\_missions} del repositorio (Apéndice~\ref{ap:repositorio}).
+
+El incumplimiento del USV2 no procede del seguimiento de la trayectoria en sí. La Tabla~\ref{tab:m4_origen_usv2} 
+clasifica las 128 posiciones del USV2 con un error superior a 2~m según su origen. El 39~\% corresponde a un 
+único episodio de la misión ampliada: tras alcanzar su segundo punto, el vehículo mantiene un empuje de unos 
+dos tercios del empleado en navegación normal, pero su velocidad cae de 1,0 a entre 0,15 y 0,4~m/s durante 
+más de un minuto y su rumbo oscila sin dirigirse al punto siguiente, de modo que se desvía hasta 6,4~m de la 
+trayectoria. Este comportamiento, el de un vehículo que empuja sin apenas avanzar, es compatible con el contacto 
+con la vegetación de la orilla que motivó la parada de esa misión (Figura~\ref{fig:lago_vegetacion}). Sin ella, 
+el USV2 alcanzaría el 
+92,1~\% (90,2--93,6~\%). Otro 27~\% se produce en los 15~s siguientes a reanudar la navegación tras una 
+detención por separación mínima. Durante esas detenciones, el modo Hold detiene los motores pero no mantiene 
+la posición, y, como el vehículo es subactuado y no puede compensar la deriva sin avanzar (Sección~\ref{subsec:modelo_propulsion}), 
+el USV2 deriva entre 0,3 y 6,4~m, por lo que reanuda la navegación fuera de la trayectoria. 
+Este efecto es máximo en el zigzag, donde la separación mínima de 10~m, comparable a la longitud de sus 
+tramos, detiene al seguidor en diez ocasiones. El 30~\% restante se concentra en los giros, igual que en el 
+USV1, y solo cinco posiciones, el 4~\%, corresponden a desviaciones durante la navegación en tramo recto.
+
+\begin{table}[htbp]
+\centering
+\caption{Origen de las posiciones del USV2 con un error transversal superior a 2~m.}
+\label{tab:m4_origen_usv2}
+\begin{tabular}{|p{8.2cm}|c|c|}
+\hline
+\textbf{Origen} & \textbf{Posiciones} & \textbf{Proporción} \\
+\hline
+Episodio de la misión ampliada tras el segundo punto & 50 & 39~\% \\
+\hline
+Reanudación tras una detención por separación mínima (15~s) & 35 & 27~\% \\
+\hline
+Zonas de giro & 38 & 30~\% \\
+\hline
+Navegación en tramo recto & 5 & 4~\% \\
+\hline
+\textbf{Total} & \textbf{128} & \textbf{100~\%} \\
+\hline
+\end{tabular}
+\end{table}
+
+Por tanto, M4 no se cumple en el USV2 por dos causas ajenas a su guiado: una interacción con el entorno en 
+una misión cuya ruta discurría junto a la orilla y la deriva del seguidor durante las detenciones que impone 
+la regla de separación del coordinador. La segunda señala una mejora del diseño: detener al seguidor en un 
+modo que mantenga su posición, como el modo Loiter del autopiloto, y dimensionar la separación mínima en 
+función de la longitud de los tramos. En el USV1, en cambio, 89 de sus 104 posiciones fuera del umbral se 
+encuentran en los giros: sin ellos, el 97,9~\% de sus posiciones cumple el umbral, con un intervalo 
+(96,6--98,7~\%) muy por encima del valor marginal ($p < 0{,}001$), de modo que su seguimiento en tramo 
+recto cumple M4 de forma robusta. En el USV2, excluir los giros no cambia el resultado (88,3~\%, $p = 0{,}092$, 
+sin rechazo de $H_0$), lo que confirma que su incumplimiento procede de los dos efectos anteriores y no de los 
+giros. En términos del RMSE del error transversal (Sección~\ref{subsec:guiado_waypoints}), el USV1 presenta 1,11~m con todas las 
+posiciones y 0,82~m sin las zonas de giro, mientras que el USV2 presenta 1,43~m y 1,54~m, respectivamente, 
+con un error máximo de 4,0~m en el USV1 y de 6,4~m en el USV2. Que el RMSE del USV2 no disminuya al excluir 
+los giros confirma, de nuevo, que su error no procede de ellos.
+
+En ambos vehículos, el valor ideal de M4 (0,5~m) no es verificable con el receptor GNSS empleado, 
+cuya incertidumbre horizontal, según la covarianza de posición que publica el autopiloto del USV1 durante la 
+misión inicial, es de unos 3~m, seis veces el propio valor ideal.
+
+La latencia de coordinación cumple M5 en los dos vehículos y alcanza también su valor ideal. Los 1773 mensajes 
+de cada uno se reciben, todos con una latencia inferior a 0,8~s, el umbral ideal de M5: la mediana es de unos 
+5~ms en el USV1 y de unos 14~ms en el USV2, y el máximo, de 255~ms, se registra en el USV1. La variación de la 
+latencia (Ecuación~\ref{eq:jitter}) es de 4,7~ms en el USV1 y de 3,6~ms en el USV2, por lo que los mensajes 
+llegan con regularidad. La prueba complementaria rechaza $H_0$ en ambos vehículos ($p < 0{,}001$)
+y el intervalo de confianza (99,8--100~\%) queda por completo por encima del valor marginal. Como no hay 
+ningún mensaje fuera del umbral, la correlación entre muestras no afecta a esta conclusión, que es robusta. 
+No se produce ninguna pérdida de mensajes durante las misiones, en coherencia con la disponibilidad del 
+enlace medida a menos de 150~m en la Sección~\ref{sec:resultados_m8}, y el margen de más de tres veces 
+entre el máximo observado y el umbral se explica porque la coordinación solo intercambia mensajes breves 
+por un enlace con un tiempo de ida y vuelta de unos 25~ms.
+
+\subsection{Prueba 2: tasa de éxito de misión (M6)}
+\label{sec:res_p2_343}
+
+M6 se calcula con el criterio de la Sección~\ref{subsec:pruebas_sistema}, que se revisó tras la campaña de campo. En su formulación 
+inicial se contabilizaban todas las misiones lanzadas sin excepción. Sin embargo, los tres intentos de la misión 
+larga se cancelaron a los 13--17~s de iniciarse, con los vehículos desplazados apenas unos metros y antes de 
+alcanzar ningún punto, porque su ruta pasaba junto a obstáculos no contemplados al diseñarla, como el muelle, y 
+el operador los detuvo para evitar una colisión. Estas cancelaciones reflejan un error de planificación de la 
+ruta y no evalúan la navegación de la flota, por lo que el criterio revisado las excluye y las informa por 
+separado. En cambio, las misiones detenidas durante la navegación se mantienen en el cómputo, aunque su parada 
+también se debiera a obstáculos del entorno, y sus puntos sin alcanzar cuentan como no alcanzados. La 
+Tabla~\ref{tab:m6_desglose} recoge el resultado con ambos criterios.
+
+Durante cada misión, el USV1 envía a la estación base una muestra georreferenciada de su cámara cada 20~s. 
+La Figura~\ref{fig:muestras_lago} recoge ejemplos de las tres misiones anteriores, entre ellos la imagen 
+recibida siete segundos después del contacto con el muelle en la misión Trayectoria 2, que confirma la causa 
+de su parada.
+
+\begin{figure}[H]
+    \centering
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/Pruebas/muestra_t2_ruta.jpg}
+        \caption{Trayectoria 2, en ruta (11:49:06).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/Pruebas/muestra_t2_muelle.jpg}
+        \caption{Trayectoria 2, tras el contacto con el muelle (11:50:26).}
+    \end{subfigure}
+
+    \vspace{0.3cm}
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/Pruebas/muestra_25puntos.jpg}
+        \caption{25 puntos (11:31:26).}
+    \end{subfigure}
+    \hfill
+    \begin{subfigure}[b]{0.48\textwidth}
+        \centering
+        \includegraphics[width=\linewidth]{fig/Pruebas/muestra_zigzag.jpg}
+        \caption{Zigzag, junto a la vegetación de la orilla (12:14:06).}
+    \end{subfigure}
+    \caption{Muestras de la cámara del USV1 recibidas en la estación base durante las misiones de validación.}
+    \label{fig:muestras_lago}
+\end{figure}
+
+El tinte magenta de las imágenes se debe al balance de blancos de la cámara, que no se ajustó para las pruebas, 
+y no afecta a M2, M3 ni M9. Los vídeos completos de la cámara de cada misión se encuentran en la carpeta 
+\texttt{videos} del repositorio (Apéndice~\ref{ap:repositorio}).
+
+\begin{table}[htbp]
+\centering
+\caption{Tasa de éxito de misión (M6) con el criterio revisado y con el inicial.}
+\label{tab:m6_desglose}
+\begin{tabular}{|p{5.6cm}|c|c|p{3.6cm}|}
+\hline
+\textbf{Conjunto de misiones} & \textbf{USV1} & \textbf{USV2} & \textbf{Flota (IC del 95~\%)} \\
+\hline
+Criterio revisado: seis misiones, sin las canceladas antes del primer punto & 73/74 & 64/74 & 137/148: 92,6~\% (87,2--95,8~\%) \\
+\hline
+Criterio inicial: todas las misiones lanzadas & 73/218 & 64/218 & 137/436: 31,4~\% (27,2--35,9~\%) \\
+\hline
+\end{tabular}
+\end{table}
+
+Con el criterio revisado, la flota alcanza 137 de 148 puntos en seis misiones con entre 6 y 25 puntos por 
+vehículo, lo que supera el mínimo de cinco misiones y de 49 ensayos de la Sección~3.4.3. La tasa del 92,6~\% 
+cumple el valor marginal de M6 (85~\%) y no alcanza el ideal (100~\%). La prueba complementaria rechaza 
+$H_0$ ($p = 0{,}004$ para $H_1: p > 0{,}85$) y el intervalo de confianza (87,2--95,8~\%) queda por completo por 
+encima del valor marginal. Sin embargo, ambos suponen puntos independientes, y los puntos de una misma misión no 
+lo son: cuando el operador detiene una misión, todos sus puntos restantes quedan sin alcanzar a la vez. Con solo 
+seis misiones, la significancia no es robusta (Sección~\ref{sec:tratamiento_estadistico}), por lo que el resultado debe 
+leerse como un cumplimiento observado del valor marginal y no como una demostración estadística de que la tasa 
+real supera el 85~\%. Los 11 puntos no alcanzados se deben, todos, a paradas del operador ante obstáculos 
+del entorno (Figura~\ref{fig:lago_obstaculos}) o puntos mal situados al diseñar la ruta, y ninguno a un fallo 
+de navegación: en todos los puntos a 
+los que se dirigieron, ambos vehículos llegaron dentro del radio de aceptación. Con el criterio inicial, la tasa 
+sería del 31,4~\%, por debajo del valor marginal, y la diferencia procede en su totalidad de los 288 puntos de 
+las tres cancelaciones.
+
+La diferencia entre vehículos también resulta significativa con la prueba exacta de Fisher ($p = 0{,}009$), con 
+la misma cautela, aunque su causa es clara: el seguidor acumula 10 
+de los 11 puntos no alcanzados, porque cuando el operador detiene una misión, el USV2, que navega uno o varios 
+puntos por detrás, deja sin alcanzar más puntos que el líder. Ambos resultados señalan la misma limitación: la 
+planificación de las rutas no tiene en cuenta los obstáculos del entorno, una cuestión que se retoma en el 
+Capítulo~\ref{cap:conclusiones}.
+
+\section{Resumen del cumplimiento de las métricas}
+\label{sec:res_resumen}
+
+La Tabla~\ref{tab:resumen_metricas} reúne el resultado de cada métrica frente a los valores marginal e ideal 
+de la Tabla~\ref{tab:metricas}.
+
+\begin{table}[H]
+\centering
+\caption{Resumen del cumplimiento de las métricas del sistema.}
+\label{tab:resumen_metricas}
+\small
+\begin{tabular}{|c|p{4.5cm}|p{6.0cm}|c|c|}
+\hline
+\textbf{M.º} & \textbf{Métrica} & \textbf{Resultado} & \textbf{Marg.} & \textbf{Ideal} \\
+\hline
+M1 & Pruebas funcionales superadas & 94,0~\% & Sí & No \\
+\hline
+M2 & Disponibilidad de sensores & 94,0~\% (GNSS: 100~\%) & Sí & No \\
+\hline
+M3 & Latencia de adquisición & 100~\% $\leq$500~ms & Sí & Sí \\
+\hline
+M4 & Error de trayectoria & USV1: 92,3~\%; USV2: 88,2~\% $\leq$2~m & No & No \\
+\hline
+M5 & Latencia de comunicación & 100~\% $\leq$0,8~s (máx. 0,26~s) & Sí & Sí \\
+\hline
+M6 & Tasa de éxito de misión & 92,6~\% (criterio revisado) & Sí & No \\
+\hline
+M7 & Peso de componentes añadidos & 1,51 / 0,74~kg & Sí & Sí \\
+\hline
+M8 & Alcance de comunicación & USV1: $\geq$120~m; USV2: 322~m & Sí & No \\
+\hline
+M9 & Frecuencia de captura & 2,00~Hz & Sí & Sí \\
+\hline
+M10 & Mecanismos de recuperación & 3 de 4 verificados & Sí & No \\
+\hline
+M11 & Casco sin modificar y estable & Sí & Sí & Sí \\
+\hline
+M12 & Accesibilidad de conectores & Sí & Sí & Sí \\
+\hline
+\multicolumn{3}{|r|}{\textbf{Métricas cumplidas}} & \textbf{11/12} & \textbf{6/12} \\
+\hline
+\end{tabular}
+\end{table}
+
+El sistema cumple el valor marginal de once de las doce métricas y alcanza el valor ideal en seis de ellas: la 
+latencia de adquisición, la latencia de comunicación, el peso añadido, la frecuencia de captura y las dos 
+condiciones de integración física. La única métrica que no alcanza su valor marginal es el error de trayectoria 
+(M4) del USV2, cuyo incumplimiento procede de la interacción con el entorno en una misión y de la deriva del 
+seguidor durante las detenciones por separación, y no de su guiado (Sección~\ref{sec:res_p1_343}). Entre las 
+métricas que no alcanzan el ideal, el de M4 no es verificable con el receptor GNSS empleado, el de M10 está 
+previsto en el diseño pero no pudo comprobarse por falta del radioenlace RFD900x el día de la prueba, y el de 
+M6 se ve limitado por paradas del operador ante obstáculos que la planificación de las rutas no contemplaba.
+
+\section{Problemas encontrados y soluciones}
+\label{sec:problemas}
+
+Durante la integración y las pruebas surgieron problemas que no forman parte de la evaluación de las métricas, 
+pero que condicionaron su desarrollo o explican parte de sus resultados. La Tabla~\ref{tab:problemas} los 
+recoge en el orden en que aparecieron, con su causa y la solución o medida adoptada.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{3.3cm}|>{\raggedright\arraybackslash}p{5.0cm}|>{\raggedright\arraybackslash}p{5.6cm}|}
+\caption{Problemas encontrados durante la integración y las pruebas, y solución adoptada.}
+\label{tab:problemas} \\
+\hline
+\textbf{Problema} & \textbf{Causa} & \textbf{Solución o medida} \\
+\hline
+\endfirsthead
+\multicolumn{3}{c}{\tablename~\thetable{} -- continuación} \\
+\hline
+\textbf{Problema} & \textbf{Causa} & \textbf{Solución o medida} \\
+\hline
+\endhead
+\multicolumn{3}{r}{\small continúa en la siguiente página} \\
+\endfoot
+\endlastfoot
+Restablecimiento lento o fallido de la comunicación del USV1 tras reconectar su autopiloto (Prueba~1, M1) & La 
+sesión DDS se restablece sin las entidades del autopiloto, y el servicio de cambio de modo no responde hasta que 
+se recrea el cliente & Mejora del supervisor del agente, que reinicia las sesiones restablecidas sin 
+entidades (Sección~\ref{subsec:integracion_autopilotos}); el resultado oficial de M1 corresponde a la 
+versión anterior \\
+\hline
+Caídas del flujo de datos del USV2 durante la Prueba~2 (M2) & Sin determinar; se descartan los sensores, ya que 
+caen a la vez, y el radio compartido, ya que el USV1 no se ve afectado & Se contabilizan como falta de 
+disponibilidad; queda abierta la hipótesis de la gestión de las tasas de MAVLink entre el autopiloto y MAVROS \\
+\hline
+Algunos tópicos no se recibían en la estación base, entre ellos los mensajes de texto del USV2 & Incompatibilidad 
+de la política de fiabilidad (Sección~\ref{subsec:dds_qos}) entre el publicador y el suscriptor & Suscripción con el perfil de 
+QoS para sensores (\textit{best effort}), compatible con ambos publicadores \\
+\hline
+El nodo de misión abortaba si el USV1 ya estaba armado & El autopiloto rechaza la orden de armar un vehículo 
+armado, y el nodo lo interpretaba como fallo & El nodo continúa si el vehículo ya está armado, y el coordinador 
+arma la flota de forma conjunta, «todo o nada» \\
+\hline
+Parámetros de seguridad del USV2 sin cargar al comenzar la jornada de validación & Configuración del autopiloto 
+restablecida a valores que no incluían las acciones de seguridad de la Sección~\ref{sec:recuperacion} & Carga de 
+los parámetros desde Mission Planner antes de las misiones; el autopiloto se reinició y MAVROS tuvo que 
+relanzarse para recuperar la tasa de datos \\
+\hline
+Paso por el modo Auto al conmutar la emisora hacia Manual & La posición intermedia del conmutador corresponde 
+al modo Auto & Persistencia de 6~s en la supervisión del USV2 para evitar falsas alarmas (Sección~\ref{sec:res_p4_341}); la 
+flota se detiene con Manual o Hold, nunca con Auto \\
+\hline
+Acciones de seguridad del autopiloto que podían interrumpir las misiones sin una emergencia real & Con el 
+umbral del canal del acelerador configurado (\texttt{FS\_THR\_VALUE}), la acción de pérdida de la emisora 
+saltaba con la emisora encendida, y las demás podían detener la flota por alarmas transitorias & Durante las 
+misiones del lago se desactivaron en ambos vehículos (\texttt{FS\_THR\_ENABLE} = 0, entre otras), salvo la de 
+batería baja; el mando manual de la emisora se mantuvo como recuperación ante una emergencia \\
+\hline
+El seguidor se reposicionaba sobre su punto mientras esperaba la liberación del siguiente & El radio de 
+llegada de los autopilotos quedó en 1,5~m, inferior a la incertidumbre del GNSS, del orden de 2~m, por lo que 
+la deriva durante la espera bastaba para que el autopiloto lo devolviera al punto & En navegación no influye, 
+porque el coordinador y el nodo de misión dan el punto por alcanzado con su propio radio, de 2,5 a 4~m 
+(Tabla~\ref{tab:parametros_mision}), y envían el siguiente antes; las esperas en que se produce están excluidas de M4 
+(Sección~\ref{subsec:medicion_desempeno}). Se recomienda igualar el radio del autopiloto (\texttt{WP\_RADIUS}) al de la 
+misión \\
+\hline
+Cancelaciones y contactos con el muelle y la plataforma flotante (M6) & Rutas diseñadas sin tener en cuenta los 
+obstáculos del lago; el sistema no detecta obstáculos (Sección~\ref{subsec:alcances_arquitectura}) & Punto de espera y llegada en aguas 
+abiertas, alejados del muelle y de la plataforma, y puntos alejados de la vegetación de la orilla; la detección 
+de obstáculos se plantea como trabajo futuro \\
+\hline
+Deriva del seguidor durante las detenciones por separación (M4) & El modo Hold detiene los motores, pero no 
+mantiene la posición frente al viento o la corriente & Detener al seguidor en Loiter y dimensionar la separación 
+mínima según la longitud de los tramos (Sección~\ref{sec:res_p1_343}) \\
+\hline
+Rechazo del modo Guided en el USV1 durante la Prueba~4 & Entre edificios, la precisión del GNSS (5,9~m) supera 
+el límite del EKF, que deja de usar la posición absoluta & Desactivación temporal de la comprobación de calidad 
+del GNSS (\texttt{EK3\_GPS\_CHECK}), restaurada al terminar \\
+\hline
+Armado rechazado tras cubrir el receptor GNSS (Prueba~4) & Al cubrir el receptor se pulsó el interruptor de 
+seguridad que lleva integrado & Desbloqueo del interruptor y reinicio del servicio de la Jetson antes de 
+repetir el caso \\
+\hline
+Pérdida de comunicación con el USV2 desde la estación base (Prueba~4) & Al conectar dispositivos USB al 
+portátil, WSL pierde la ruta hacia la red de la flota & Restablecimiento de la ruta con un servicio del 
+sistema, que se comprueba antes de cada misión \\
+\hline
+RTL del USV2 ante la pérdida de ambos enlaces no activo & MAVROS no se identifica ante el autopiloto como 
+estación de tierra, por lo que activar \texttt{FS\_GCS\_ENABLE} detendría el vehículo al desconectar la 
+estación de respaldo & Se mantiene desactivado y se declara como desviación del diseño (Sección~\ref{sec:res_p4_341}); la 
+solución es identificar MAVROS como estación de tierra \\
+\hline
+\end{longtable}
+
+Tres de estos problemas afectan directamente a las métricas. El restablecimiento de la sesión DDS 
+explica la diferencia entre vehículos en M1, la deriva en Hold es una de las dos causas del incumplimiento 
+de M4 en el USV2, y la planificación de rutas sin obstáculos explica todos los puntos no alcanzados de M6. 
+Los demás se resolvieron durante las pruebas sin afectar a los resultados, salvo las caídas del flujo de 
+datos del USV2, cuya causa queda abierta, y el RTL del USV2 por pérdida de comunicación, que queda pendiente. 
+Estas cuestiones se retoman en las recomendaciones del Capítulo~\ref{cap:conclusiones}.

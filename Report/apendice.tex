@@ -76,7 +76,11 @@ Por último, la configuración del autopiloto mantiene desactivadas la acción d
 \section{Arquitectura planteada al inicio del proyecto}
 \label{sec:arquitectura_inicial}
 
-Junto al estado de la plataforma, el grupo planteó al inicio del proyecto una arquitectura objetivo para cada vehículo, representada en la Figura~\ref{fig:arquitectura_inicial}. En ella, cada USV incorpora un ordenador a bordo, una Raspberry Pi o una Jetson Nano, conectado al autopiloto mediante un cable serie FTDI y, a través de un conmutador, al radio Bullet AC, alimentado por PoE, y a un sensor de percepción, ya sea un LiDAR 3D o una cámara. La estación base reúne el radio Rocket, el router, la emisora de radiocontrol y tres portátiles, uno de ellos conectado al enlace de telemetría.
+Junto al estado de la plataforma, el grupo planteó al inicio del proyecto una 
+arquitectura objetivo para cada vehículo, representada en la Figura~\ref{fig:arquitectura_inicial}. En 
+ella, cada USV incorpora un ordenador a bordo, una Raspberry Pi o una Jetson Nano, conectado al 
+autopiloto mediante un cable serie FTDI y, a través de un conmutador, al radio Bullet AC, alimentado 
+por PoE, y a un sensor de percepción, ya sea un LIDAR 3D o una cámara. La estación base reúne el radio Rocket, el router, la emisora de radiocontrol y tres portátiles, uno de ellos conectado al enlace de telemetría.
 
 \begin{figure}[!htb]
 \centering
@@ -119,3 +123,107 @@ Recuperación ante fallos & Ningún mecanismo automático activo & No cumple \\ 
 Coordinación de la flota & Un único vehículo & No cumple \\ \hline
 \end{tabularx}
 \end{table}
+
+\chapter{Planos de la cubierta de protección}
+\label{ap:planos}
+
+Este apéndice recoge los planos de fabricación de la cubierta de protección 
+descrita en la Sección~\ref{subsec:cubierta}. Cada vehículo dispone de su propia cubierta, 
+adaptada a la disposición de sus componentes y a los puntos de fijación de su casco, y ambas 
+se fabrican por impresión 3D en PLA. Como sus dimensiones superan el área de impresión disponible, 
+la cubierta se divide en dos piezas que se imprimen por separado y se unen después para formar una 
+sola, por lo que se incluye un plano de cada pieza. Las cotas de los planos se expresan en 
+milímetros. Los modelos tridimensionales de la pieza, a partir de los cuales se generan 
+estos planos y los archivos de impresión, se incluyen en la carpeta \texttt{cad} del repositorio 
+del proyecto (Apéndice~\ref{ap:repositorio}).
+
+La Tabla~\ref{tab:lista_planos} enumera los planos incluidos y su contenido.
+
+\begin{table}[htbp]
+    \centering
+    \caption{Planos de la cubierta de protección.}
+    \label{tab:lista_planos}
+    \begin{tabular}{@{}llp{7cm}@{}}
+        \toprule
+        Plano & Pieza & Contenido \\
+        \midrule
+        C.1 & Pieza 1 de la cubierta & Vistas principales, contorno de 227,5 $\times$ 128~mm, pliegue transversal, pestaña delantera y orificios de fijación \\
+        C.2 & Pieza 2 de la cubierta & Vistas principales, contorno de 203 $\times$ 128~mm, pliegue transversal y orificios de fijación \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+La Figura~\ref{fig:plano_c1} muestra el modelo CAD de la cubierta, a partir del cual se 
+generan los planos.
+
+\begin{figure}[p]
+\centering
+\includegraphics[width=\textwidth,height=0.85\textheight,keepaspectratio]{fig/Cover_Robot_1.pdf}
+\caption{Plano C.1: pieza 1 de la cubierta de protección.}
+\label{fig:plano_c1}
+\end{figure}
+
+\begin{figure}[p]
+\centering
+\includegraphics[angle=90,width=\textwidth,height=0.85\textheight,keepaspectratio]{fig/Cover_Robot_2.pdf}
+\caption{Plano C.2: pieza 2 de la cubierta de protección.}
+\label{fig:plano_c2}
+\end{figure}
+
+\chapter{Repositorio del proyecto}
+\label{ap:repositorio}
+
+El software, las configuraciones, las misiones y los registros de las pruebas del proyecto se recogen en un 
+repositorio público, disponible en \url{https://github.com/diego211002/TFG_multiUSV_Diego_Brenes_Poveda}. Este 
+apéndice describe su contenido y su relación con las secciones del informe, de modo que cada resultado del 
+Capítulo~\ref{cap:resultados} pueda trazarse hasta los datos y el código que lo generan.
+
+\section*{Contenido}
+
+El repositorio se organiza en las carpetas de la Tabla~\ref{tab:repositorio}. El software corresponde a las 
+versiones empleadas en las pruebas: ROS~2 Jazzy en contenedores Docker en la estación base y en la Jetson, 
+ArduRover~4.7.2 en ambos autopilotos y el coordinador en su versión~5.3.
+
+\begin{table}[htbp]
+\centering
+\caption{Estructura del repositorio y secciones del informe con las que se relaciona.}
+\label{tab:repositorio}
+\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{|>{\raggedright\arraybackslash}p{3.4cm}|>{\raggedright\arraybackslash}p{7.6cm}|>{\raggedright\arraybackslash}p{2.6cm}|}
+\hline
+\textbf{Carpeta} & \textbf{Contenido} & \textbf{Sección} \\
+\hline
+\texttt{software/base} & Coordinador, registro de la flota, instrumentos de medida (M2, M5, M8), receptor de muestras, visor en vivo, script de lanzamiento de misiones y analizador de misión & 4.4, 4.5, 6.1 \\
+\hline
+\texttt{software/usv1} & Nodos de la Jetson (misión, captura, eco y vigilancia de datos) y supervisor del agente Micro XRCE-DDS & 4.4, 4.6 \\
+\hline
+\texttt{software/docker} & Imagen de ROS~2 Jazzy común a la estación base y a la Jetson, e interfaces propias & 4.4.1 \\
+\hline
+\texttt{software/analysis} & Analizador de misión (M4, M5 y M6) y scripts de las figuras del Capítulo~6 & 6.1, 6.4 \\
+\hline
+\texttt{configuracion} & Parámetros de los autopilotos empleados en cada prueba y resumen de la configuración de los radios & 4.2, 4.6, 6.5 \\
+\hline
+\texttt{misiones} & Rutas de las misiones de validación: archivos de misión ejecutados, rutas originales de Mission Planner y archivos de revisión & 6.4 \\
+\hline
+\texttt{pruebas} & Registros CSV, registros del coordinador y de la Jetson, y resultados del análisis de cada prueba, organizados según la Sección~3.4 & 6.2, 6.3, 6.4 \\
+\hline
+\texttt{videos} & Vídeos completos de la cámara del USV1 en cada misión de validación, recomprimidos para su publicación & 6.4 \\
+\hline
+\texttt{figuras} & Trayectorias y error transversal de todas las misiones de validación, incluidas las que no se muestran en el informe, y grafo de ROS~2 medido & 6.1.1, 6.4 \\
+\hline
+\texttt{cad} & Modelo y planos de la cubierta de protección, y archivos de impresión & 4.7.2, Apéndice~C \\
+\hline
+\texttt{docs} & Procedimiento de arranque de la flota y listas de comprobación de las pruebas & 3.4, 6.1 \\
+\hline
+\end{tabular}
+\end{table}
+
+\section*{Alcance de los datos}
+
+El repositorio incluye todos los registros a partir de los cuales se calculan las métricas del Capítulo~\ref{cap:resultados}, es 
+decir, la telemetría a 1~Hz, las latencias de M5, los registros de capturas de la cámara, los registros del 
+coordinador y de la Jetson, las grabaciones de rosbag2 de las misiones en el lago y los resultados de cada 
+análisis, así como los vídeos de la cámara de cada misión, recomprimidos para reducir su tamaño. No se incluyen 
+las copias de seguridad de la configuración de los radios, que contienen credenciales; en su lugar, se documentan 
+sus parámetros de campo.

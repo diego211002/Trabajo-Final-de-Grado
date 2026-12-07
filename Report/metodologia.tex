@@ -285,14 +285,14 @@ constituye la lista de especificaciones del sistema.
 M1 & 1,3 & Tasa de pruebas funcionales superadas & 5 & \% & $\geq$90 & $\geq$95 & Mínimo 10 ciclos por vehículo (arranque, comunicación entre el autopiloto y ROS~2, respuesta a comandos), documentado en el reporte técnico de integración. \\ \hline
 M2 & 2,7 & Porcentaje de disponibilidad de sensores & 5 & \% & $\geq$90 & $\geq$95 & Medida durante misiones continuas de al menos 30 min en laboratorio; documentada en el set de datos de prueba. \\ \hline
 M3 & 2,7 & Latencia de adquisición & 5 & ms & $\leq$500 & $\leq$500 & Medida por muestra durante las mismas misiones de 30 min; documentada en el set de datos de prueba. \\ \hline
-M4 & 1 & Error de trayectoria & 5 & m & $\leq$2 & $<$0,5 & Error transversal (Ec.~\ref{eq:error_transversal}) calculado con la posición estimada por el autopiloto, en misiones de al menos 20~min con dos USV ejecutando \textit{waypoints} en un entorno acuático real; registrado en logs de misión. \\ \hline
-M5 & 5 & Latencia de comunicación & 5 & s & $\leq$1 & $\leq$0,8 & Medida durante las mismas misiones de 20 min de coordinación por waypoints; documentada en el reporte técnico de comunicaciones y navegación. \\ \hline
+M4 & 1 & Error de trayectoria & 5 & m & $\leq$2 & $<$0,5 & Error transversal (Ec.~\ref{eq:error_transversal}) calculado con la posición estimada por el autopiloto, en misiones con dos USV ejecutando \textit{waypoints} en un entorno acuático real que suman al menos 20~min; registrado en logs de misión. \\ \hline
+M5 & 5 & Latencia de comunicación & 5 & s & $\leq$1 & $\leq$0,8 & Medida durante las mismas misiones de coordinación por \textit{waypoints}; documentada en el reporte técnico de comunicaciones y navegación. \\ \hline
 M6 & 1,3 & Tasa de éxito de misión & 5 & \% & $\geq$85 & $=$100 & Evaluada en al menos 5 misiones independientes en un entorno acuático real, con al menos 5 puntos de muestreo por USV por misión; documentada en el reporte de análisis de resultados. \\ \hline
 M7 & 4 & Peso de componentes añadidos & 5 & kg & $\leq$5 & $\leq$4 & Pesaje físico de todos los componentes antes de integración. \\ \hline
 M8 & 5 & Alcance de comunicación & 5 & m & $\geq$100 & $\geq$1000 & Pruebas de campo del canal principal a distancia creciente hasta pérdida de enlace. \\ \hline
 M9 & 2,7 & Frecuencia de captura de imágenes & 3 & Hz & $\approx$1 & $\approx$2 & Marca de tiempo de los cuadros capturados. \\ \hline
 M10 & 6 & Número de mecanismos de recuperación & 5 & \# & $\geq$3 & $\geq$4 & Desconexión intencional de cada canal, confirmando que la supervisión y el control se mantienen por los canales restantes. \\ \hline
-M11 & 4 & Modificación del casco y Estabilidad (GM) & 5 & Bin. & Sí & No & Inspección del casco tras la integración y cálculo de altura metacéntrica (GM) del casco cargado vs.\ vacío.\\ \hline
+M11 & 4 & Integración sin modificación del casco y estable a flote & 5 & Bin. & Sí & Sí & Inspección del casco tras la integración y verificación de la estabilidad a flote con la carga completa. \\ \hline
 M12 & 4 & Accesibilidad de conectores & 4 & Bin. & Sí & Sí & Verificación de acceso físico sin desmontaje mayor. \\ \hline
 
 \end{longtable}
@@ -447,7 +447,7 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
   \item \textbf{LIDAR Livox Mid-360} \\
   \textit{Justificación:} LIDAR 3D de campo de visión 360°$\times$59°, $\approx$265\,g, 
   $\approx$\$749, con clasificación IP67 (resistente a agua y polvo) y soporte ROS~2 maduro. 
-  Es considerado un estándar de facto para LIDAR 3D de bajo costo en robots móviles, y su 
+  Es considerado un estándar de facto para LIDAR 3D de bajo coste en robots móviles, y su 
   hermeticidad lo hace naturalmente más adecuado para operación a la intemperie sobre agua que 
   el RPLIDAR A3 \cite{Cite17}. \\
 
@@ -476,7 +476,7 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
   \textit{Justificación:} Unidad de estado sólido conectada por USB 3.0, con mayor velocidad de 
   escritura sostenida, mayor capacidad y mayor resistencia a ciclos de escritura que una microSD, 
   a costa de consumo energético y espacio adicional. Es preferible cuando se planea registro 
-  continuo de datos de alta frecuencia (video, nubes de puntos LIDAR) durante misiones largas.
+  continuo de datos de alta frecuencia (vídeo, nubes de puntos LIDAR) durante misiones largas.
   Este concepto queda referenciado de forma interna, debido a que el equipo de proyecto ya cuenta 
   con experiencia previa en su integración y uso. 
 
@@ -489,7 +489,7 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
 
   \item \textbf{Base de datos de series temporales (InfluxDB)} \\
   \textit{Justificación:} Base de datos especializada en datos de series temporales (telemetría, 
-  sensores IoT, monitoreo en tiempo real), con consultas y agregaciones más eficientes que una 
+  sensores IoT, monitorización en tiempo real), con consultas y agregaciones más eficientes que una 
   base de datos genérica para este tipo de datos. Es una alternativa más robusta a rosbag2 cuando 
   se prioriza la consulta estructurada de datos históricos sobre la reproducción exacta de 
   sesiones ROS~2, aunque añade complejidad de integración al no ser nativa de ROS~2 \cite{Cite19}. \\
@@ -509,7 +509,7 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
 
   \item \textbf{Sensor de corriente por shunt I2C} \\
   \textit{Justificación:} Sensores de bajo costo que miden corriente mediante una resistencia shunt y 
-  comunican los datos por I2C directamente al ordenador a bordo, permitiendo monitoreo de potencia 
+  comunican los datos por I2C directamente al ordenador a bordo, permitiendo monitorización de potencia 
   independiente del autopiloto. Han sido utilizados en robots móviles autónomos reales para perfilar el 
   consumo de potencia en tiempo real como parte de estrategias de eficiencia energética del sistema \cite{Cite20}. \\
 
@@ -519,17 +519,18 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
 
 \begin{itemize}
 
-  \item \textbf{Batería LiPo TATTU} \\
-  \textit{Justificación:} Batería de polímero de litio de 6 celdas (22,2~V nominal) y 4500~mAh, 
-  con una energía nominal de unos 100~Wh, tasa de descarga continua de 25C y conector estándar XT60. 
-  Su capacidad, en un formato compacto, permite alimentar el hardware embarcado con autonomía suficiente para las 
-  misiones previstas, y su alta tasa de descarga ofrece un amplio margen frente a picos de consumo \cite{Cite22}. \\
+    \item \textbf{Batería LiPo Gens ace G-Tech} \\
+  \textit{Justificación:} Batería de polímero de litio de 6 celdas (22,2~V nominal) y 2500~mAh, 
+  con una energía nominal de unos 55~Wh, tasa de descarga continua de 80C y conector estándar XT60. 
+  Su formato compacto y su baja masa facilitan la integración en el casco, su capacidad permite alimentar el hardware 
+  embarcado con autonomía suficiente para las misiones previstas, y su alta tasa de descarga ofrece un amplio margen 
+  frente a picos de consumo \cite{Cite22}. \\
 
   \item \textbf{Batería LiPo genérica (química estándar de mercado).} \\
   \textit{Justificación:} Alternativa de referencia dentro de la misma química (polímero de litio), 
   considerando otras marcas/capacidades disponibles comercialmente. Mantiene las ventajas típicas de 
   LiPo (alta tasa de descarga, bajo coste relativo, amplia disponibilidad) como punto de comparación 
-  frente al modelo TATTU específico y frente a otras químicas de litio \cite{Cite23}. \\
+  frente al modelo Gens ace específico y frente a otras químicas de litio \cite{Cite23}. \\
 
   \item \textbf{Batería Li-ion cilíndrica} \\
   \textit{Justificación:} Mayor densidad energética (150--250\,Wh/kg) que LiPo y LiFePO4, lo que se 
@@ -581,7 +582,7 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
   \item \textbf{Arquitectura de red dedicada para múltiples vehículos no tripulados (topología mesh/estrella heterogénea)} \\
   \textit{Justificación:} Arquitecturas de red diseñadas específicamente para flotas de vehículos no 
   tripulados, que combinan topologías de estrella y malla según el rango y tasa de datos requeridos por 
-  cada tipo de comunicación (telemetría vs. video). Es directamente relevante para el carácter multi-USV 
+  cada tipo de comunicación (telemetría vs. vídeo). Es directamente relevante para el carácter multi-USV 
   de este proyecto, donde distintos enlaces (USV-USV, USV-base) pueden requerir distintas topologías de 
   red \cite{Cite26}. \\
 
@@ -616,7 +617,7 @@ SF4 & InfluxDB & SSD externo USB & microSD & Rosbag2 \\
 \hline
 SF5 & Módulo de potencia & Sensor de corriente & Sensor de corriente & Módulo de potencia \\
 \hline
-SF6 & LiPo genérica & Li-ion cilíndrica & LiFePO4 & LiPo Tattu \\
+SF6 & LiPo genérica & Li-ion cilíndrica & LiFePO4 & LiPo Gens ace G-Tech \\
 \hline
 SF7 & LoRa & LoRa & RFD900x & RFD900x \\
 \hline
@@ -666,7 +667,7 @@ M9 & Frecuencia de imágenes ($\approx$1\,Hz) & 3 & 0 & 0 & 0 & + \\
 \hline
 M10 & Mecanismos de recuperación ($\geq$3) & 5 & 0 & + & + & 0 \\
 \hline
-M11 & Modificación del casco y estabilidad (GM) & 5 & 0 & 0 & $-$ & 0 \\
+M11 & Integración sin modificar casco y estable & 5 & 0 & 0 & $-$ & 0 \\
 \hline
 M12 & Accesibilidad de conectores & 4 & 0 & 0 & 0 & 0 \\
 \hline
@@ -716,9 +717,8 @@ cuya definición es evidente a partir de su nombre:
   segundo por el sistema de percepción.
   \item \textbf{M10 -- Mecanismos de recuperación:} cantidad de mecanismos independientes disponibles 
   para recuperar el vehículo ante un fallo de comunicación o de control.
-  \item \textbf{M11 -- Modificación del casco y estabilidad (GM):} necesidad de modificar
-  el casco al integrar el nuevo hardware y su efecto sobre la altura metacéntrica de la
-  embarcación.
+  \item \textbf{M11 -- Integración sin modificación del casco y estable a flote:} necesidad de modificar 
+  el casco al integrar el nuevo hardware y su efecto sobre la estabilidad de la embarcación.
   \item \textbf{M12 -- Accesibilidad de conectores:} facilidad de acceso físico a los
   conectores de los componentes nuevos sin desmontaje mayor.
 \end{itemize}
@@ -761,7 +761,7 @@ M7 & Peso de componentes añadidos & 8,77\% & 3 & 0,263 & 3 & 0,263 & 3 & 0,263 
 M8 & Alcance de comunicación & 8,77\% & 5 & 0,439 & 5 & 0,439 & 5 & 0,439 \\ \hline
 M9 & Frecuencia de imágenes & 5,26\% & 3 & 0,158 & 3 & 0,158 & 4 & 0,211 \\ \hline
 M10 & Mecanismos de recuperación & 8,77\% & 3 & 0,263 & 4 & 0,351 & 3 & 0,263 \\ \hline
-M11 & Integración sin modificar casco y GM & 8,77\% & 3 & 0,263 & 3 & 0,263 & 3 & 0,263 \\ \hline
+M11 & Integración sin modificar casco y estable & 8,77\% & 3 & 0,263 & 3 & 0,263 & 3 & 0,263 \\ \hline
 M12 & Accesibilidad de conectores & 7,04\% & 3 & 0,211 & 3 & 0,211 & 3 & 0,211 \\ \hline
 Total & & 100\% & \multicolumn{2}{c|}{3,175} & \multicolumn{2}{c|}{3,351} & \multicolumn{2}{c|}{3,668} \\ \hline
 Lugar & & & \multicolumn{2}{c|}{3} & \multicolumn{2}{c|}{2} & \multicolumn{2}{c|}{1} \\ \hline
@@ -799,7 +799,7 @@ SF2 & Procesar datos de alto nivel (ordenador a bordo) & Jetson Orin Nano 8 GB \
 SF3 & Percibir el entorno & Cámara USB (Intel RealSense D455) \\ \hline
 SF4 & Almacenar y registrar datos & Registro con rosbag2 (formato SQLite3) \\ \hline
 SF5 & Medir consumo de energía y potencia & Módulo de potencia Ultra-Precise I2C (I2C-INA-BM) \\ \hline
-SF6 & Almacenar y distribuir energía & Batería LiPo TATTU \\ \hline
+SF6 & Almacenar y distribuir energía & Batería LiPo Gens ace G-Tech \\ \hline
 SF7 & Transmitir por sistemas de radiofrecuencia & RFD900x Telemetry Modem \\ \hline
 SF8 & Transmitir datos a través de red local & Arquitectura punto a multipunto Ubiquiti airMAX (Rocket Prism 5AC Gen2 en la estación base y Bullet AC en cada USV) \\ \hline
 SF9 & Dar propulsión a motores & Propulsores eléctricos existentes de la plataforma USV base (propulsión diferencial, aislados y protegidos contra agua), con sus variadores \\ \hline
@@ -883,7 +883,9 @@ máximo de 120~s, se restablece la comunicación con ROS~2 y el autopiloto confi
 solicitado. La comunicación se da por establecida cuando ROS~2 recibe la telemetría del autopiloto y este 
 responde a un comando sin efecto sobre el vehículo: una consulta a uno de sus servicios en el USV1 y un 
 comando con su acuse de recibo (\texttt{COMMAND\_ACK}) en el USV2. Los ciclos se ejecutan con un solo 
-vehículo cada vez, y de cada uno se registra su resultado binario (Éxito/Falla). \emph{Tamaño de muestra:} 
+vehículo cada vez, y de cada uno se registra su resultado binario (Éxito/Falla). 
+
+\emph{Tamaño de muestra:} 
 considerando cada ciclo como un
 ensayo, con $p = 0.90$ y $q = 0.10$, la Ecuación~\eqref{eq:cochran} resulta en
 \begin{equation*}
@@ -898,11 +900,15 @@ repartidos en 25 por vehículo, lo que además cumple el mínimo de 10 ciclos po
 establecido en la Tabla \ref{tab:metricas}. El criterio de aceptación es una tasa de éxito $\geq 90\%$.
 
 \textbf{Prueba 2: Desempeño de sensores en misión continua (M2, M3, M9).} Esta prueba
-verifica, en una única misión continua de al menos 30 minutos en laboratorio, la disponibilidad de los sensores, 
-que comprende la cámara del USV1 y el receptor GNSS, la unidad inercial y la medida de batería de cada vehículo 
-(porcentaje de tiempo con datos válidos sin interrupciones), la
-latencia de adquisición (tiempo entre la captura física y su publicación en ROS~2) y
-la frecuencia de captura de imágenes (toma de tiempo de cada imagen).
+verifica, en una única misión continua de al menos 30 minutos en laboratorio, la 
+disponibilidad de los sensores, que comprende la cámara del USV1 y la unidad inercial 
+y la medida de batería de cada vehículo (porcentaje de tiempo con datos válidos sin 
+interrupciones), sin incluir el receptor GNSS, que en el interior del laboratorio no 
+dispone de señal de satélites y cuyo funcionamiento se verifica en las pruebas de 
+campo de la Sección~3.4.3, la latencia de adquisición (tiempo entre la captura física 
+y su publicación en ROS~2) y la frecuencia de captura de imágenes (toma de tiempo 
+de cada imagen).
+
 \emph{Tamaño de muestra:} a la frecuencia mínima de 1~Hz que exige M9, la misión 
 genera una población finita de $N \approx 1800$ muestras. Para M2 y M3 se evalúa la 
 proporción de muestras válidas y de
@@ -922,15 +928,20 @@ $\leq$500~ms (M3), y que la frecuencia media de captura sea de al menos 1~Hz (M9
 una única inspección física previa y posterior a la integración, que el peso total del
 hardware nuevo no compromete el presupuesto de peso de la embarcación y que los conectores
 de los componentes nuevos permanecen accesibles sin desmontaje mayor.
+
 \emph{Tamaño de muestra:} censo, donde se pesa cada componente y se inspecciona el acceso a la
 totalidad de los conectores. El criterio de aceptación es una masa añadida $\leq$5~kg por vehículo (M7) 
 y el acceso a la totalidad de los conectores sin desmontaje mayor (M12).
 
 \textbf{Prueba 4: Mecanismos de recuperación ante fallos (M10).} Esta prueba verifica que el sistema 
 cuenta con múltiples mecanismos redundantes de recuperación ante fallos y que cada uno actúa correctamente. 
-Mientras el sistema opera, se provoca de forma individual la pérdida de cada canal de comunicación o de control 
-(red local, radiofrecuencia y posicionamiento) y se confirma que la supervisión y el control del vehículo se mantienen 
-a través de los canales restantes o que el autopiloto ejecuta la acción de seguridad correspondiente. 
+Mientras el sistema ejecuta una misión de coordinación, se provocan de uno en uno los fallos que pueden 
+reproducirse de forma segura: la pérdida de cada enlace de comunicación (red local, radiofrecuencia y ambos 
+a la vez), la pérdida de la señal de la emisora, la batería baja, la degradación del posicionamiento y el 
+fallo del ordenador a bordo, además de la toma de control manual desde la emisora. En cada caso se confirma 
+que la supervisión y el control del vehículo se mantienen a través de los canales restantes o que se ejecuta 
+la acción de seguridad correspondiente.
+
 \textit{Tamaño de muestra:} censo de todos los mecanismos de recuperación del sistema. El criterio de aceptación 
 es que al menos tres mecanismos de recuperación actúen correctamente.
 
@@ -947,6 +958,7 @@ como prueba independiente.
 \textbf{Prueba 1: Alcance de comunicación (M8).} Esta prueba verifica el alcance efectivo
 del enlace de comunicación entre USV y estación base. Se realizan pruebas de campo
 incrementando progresivamente la distancia hasta observar pérdida de enlace.
+
 \emph{Tamaño de muestra:} M8 es una magnitud continua y no una proporción, por lo que no se
 aplica el cálculo anterior. Debido al costo de las pruebas de campo, se realizan tres
 recorridos de distancia creciente y se reporta el alcance mínimo observado como estimación
@@ -954,12 +966,17 @@ conservadora. El criterio de aceptación es un alcance mínimo observado de al m
 
 \textbf{Prueba 2: Modificación del casco y estabilidad (M11).} Esta prueba verifica que la
 integración del hardware nuevo no compromete la integridad estructural ni la estabilidad de
-la embarcación existente. Se realiza una inspección visual del casco tras la integración
-completa y el cálculo de la altura metacéntrica (GM) del casco cargado frente al casco
-vacío. El criterio de aceptación corresponde a ausencia de modificación estructural, con GM
-cargado dentro del rango de estabilidad de referencia. \emph{Tamaño de muestra:} censo; una
-inspección completa y un cálculo de GM por condición de carga (cargado y vacío).
+la embarcación existente. Se realiza una inspección visual del casco tras la integración completa 
+y una verificación de la estabilidad a flote con toda la carga montada: el vehículo debe 
+permanecer adrizado, sin escora 
+apreciable ni entrada de agua, y recuperar su posición tras una perturbación lateral. No se calcula 
+la altura metacéntrica, ya que no se dispone de la geometría detallada del casco necesaria para obtenerla, 
+por lo que la estabilidad se verifica a través de su manifestación práctica a flote. El criterio de 
+aceptación corresponde a la ausencia de modificación estructural y a un comportamiento estable a 
+flote con la carga completa.
 
+\emph{Tamaño de muestra:} censo; una inspección y una verificación a flote por vehículo, con la carga 
+completa.
 
 \subsection{Validación del sistema completo}
 \label{subsec:pruebas_sistema}
@@ -967,32 +984,43 @@ inspección completa y un cálculo de GM por condición de carga (cargado y vac�
 Este nivel valida el desempeño cooperativo de la flota multi-USV contra los requisitos
 originales del cliente. Constituye la verificación directa del Objetivo específico 4.
 
-\textbf{Prueba 1: Navegación cooperativa por waypoints (M4, M5).} Esta prueba valida, 
-en una misma misión de al menos 20 minutos con dos USV ejecutando waypoints de forma simultánea 
-en un entorno acuático real, tanto la precisión de navegación como la latencia de comunicación de 
-coordinación. Se registran la trayectoria planificada y la recorrida por cada USV, y el error de trayectoria 
+\textbf{Prueba 1: Navegación cooperativa por waypoints (M4, M5).} Esta prueba valida, en un conjunto de misiones 
+con dos USV ejecutando waypoints de forma simultánea en un entorno acuático real, que suman al menos 20 minutos 
+de navegación cooperativa, tanto la precisión de navegación como la latencia de comunicación de coordinación. 
+Se emplean varias misiones en lugar de una única misión continua porque la extensión de agua despejada junto 
+a la estación base y la duración de las jornadas de campo limitan la longitud de cada ruta. 
+Todas las misiones se ejecutan con la misma configuración de la flota y en el mismo lugar, por lo que sus 
+muestras pueden agregarse. Se registran la trayectoria planificada y la recorrida por cada USV, y el 
+error de trayectoria 
 se calcula como el error transversal de la Ecuación~\ref{eq:error_transversal} a partir de la posición estimada 
 por su autopiloto. Se registra además la latencia de los mensajes de coordinación entre la estación base y 
 cada USV, estimada como la mitad del tiempo de ida y 
 vuelta para no depender de la sincronización de relojes entre equipos, en los logs de misión y 
 en el reporte técnico de comunicaciones y navegación.
+
 \emph{Tamaño de muestra:} se evalúa la proporción de mediciones de posición con error
-$\leq 2$~m (M4) y de mensajes con latencia $\leq 1$~s (M5), con $p = 0.90$ y $e = 10\%$. Para
-una misión de 20 minutos a 1~Hz ($N \approx 1200$), la Ecuación~\eqref{eq:fpc} resulta en
+$\leq 2$~m (M4) y de mensajes con latencia $\leq 1$~s (M5), con $p = 0.90$ y $e = 10\%$. 
+Para 20 minutos de navegación a 1~Hz ($N \approx 1200$), la Ecuación~\eqref{eq:fpc} resulta en
 \begin{equation*}
   n = \frac{34.57}{1 + \dfrac{34.57 - 1}{1200}} = 33.63 \approx 34 \text{ muestras.}
 \end{equation*}
 Como $n\,q = 3.4 < 5$, se aplica nuevamente la Ecuación~\eqref{eq:min}, por lo que el mínimo
-es $n = 50$ muestras por métrica y por USV. Cada misión registra más de 1200 muestras por
-USV, por lo que se utiliza la totalidad de los registros. El criterio de aceptación es que, para 
+es $n = 50$ muestras por métrica y por USV. Como el conjunto de misiones supera ampliamente este 
+mínimo, se utiliza la totalidad de los registros. El criterio de aceptación es que, para 
 cada USV, al menos el 90~\% de las mediciones de posición presenten un error transversal $\leq$2~m (M4) y 
 al menos el 90~\% de los mensajes de coordinación una latencia $\leq$1~s (M5).
 
 \textbf{Prueba 2: Tasa de éxito de misión (M6).} Esta prueba valida que el sistema completo 
 cumple exitosamente misiones de coordinación multi-USV de principio a fin, con al menos 5 
-puntos de muestreo por USV por misión. Tamaño de muestra: cada punto de muestreo constituye un 
-ensayo binario (alcanzado/no alcanzado). Con $p = 0.85$, $q = 0.15$ y $e = 10\%$, la 
-Ecuación~\eqref{eq:cochran} resulta en
+puntos de muestreo por USV por misión. Se contabilizan todas las misiones lanzadas, incluidas las de 
+puesta a punto y las detenidas por el operador, y cada punto que queda sin alcanzar por una parada se 
+cuenta como no alcanzado, registrando la causa de la parada. Únicamente se excluyen las misiones que el 
+operador cancela antes de que ningún vehículo alcance su primer punto por un motivo ajeno al sistema, como un 
+obstáculo en la ruta, ya que no llegan a evaluar la navegación; estas misiones se registran y se informan por 
+separado. 
+
+\emph{Tamaño de muestra:} cada punto de muestreo constituye un ensayo binario (alcanzado/no alcanzado). 
+Con $p = 0.85$, $q = 0.15$ y $e = 10\%$, la Ecuación~\eqref{eq:cochran} resulta en
 \[
 n_0 = \frac{1.96^2 \cdot 0.85 \cdot 0.15}{0.10^2} = 48.98 \approx 49 \text{ ensayos},
 \]
@@ -1004,7 +1032,6 @@ n_{\text{misiones}} = \left\lceil \frac{49}{2 \cdot 5} \right\rceil = 5 \text{ m
 que se ejecutan en su totalidad en un entorno acuático real. El criterio de aceptación es que al menos 
 el 85~\% de los puntos de muestreo se alcancen.
 
-\newpage
 
 La Tabla~\ref{tab:muestras} resume el tamaño de muestra planeado para cada prueba.
 
@@ -1025,7 +1052,7 @@ Sensores en misión continua & M2, M3 & 50 muestras de $\approx 1800$ (se usan t
 Verificación física & M7, M12 & Censo de componentes y conectores \\ \hline
 Mecanismos de recuperación & M10 & Censo de mecanismos \\ \hline
 Alcance de comunicación & M8 & 3 recorridos; se reporta el mínimo \\ \hline
-Casco y estabilidad & M11 & Censo; 1 por condición de carga \\ \hline
+Casco y estabilidad & M11 & Censo; 1 inspección por vehículo \\ \hline
 Navegación cooperativa & M4, M5 & 50 muestras por métrica y USV (se usan todas) \\ \hline
 Tasa de éxito de misión & M6 & 5 misiones en entorno acuático real (50 ensayos) \\ \hline
 \end{longtable}
