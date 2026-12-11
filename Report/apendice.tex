@@ -37,7 +37,7 @@ necesidades primarias y secundarias del sistema.
 % Etiquetas marcadas con % AJUSTAR -> cambiar por las tuyas.
 % Figuras: fig/usv_inicial1.jpeg, fig/usv_inicial2.jpeg y figuras/arquitectura_inicial (ajusta la ruta).
 % =====================================================================
-\chapter{Entregable 1: Diagnóstico inicial de la plataforma USV}
+\chapter{Diagnóstico inicial de la plataforma USV}
 \label{ap:diagnostico}
 
 Este apéndice constituye el informe de diagnóstico del primer objetivo específico. Recoge el estado de la plataforma del grupo MACS al inicio del proyecto, en septiembre de 2026, presenta la arquitectura que el grupo planteó entonces como punto de llegada y determina qué subsistemas cumplen ya lo que exige el sistema multi-USV y cuáles deben incorporarse o desarrollarse. El diagnóstico se basa en la documentación técnica y en los resultados de los ensayos facilitados por el grupo y por los asesores del proyecto, ya que, al inicio del proyecto, la operación de las plataformas en exteriores estaba pendiente de los permisos correspondientes. Junto con el levantamiento de necesidades y métricas del Capítulo~\ref{cap:metodologia}, este diagnóstico define los requisitos del sistema multi-USV. % AJUSTAR
@@ -111,7 +111,7 @@ La Tabla~\ref{tab:diagnostico} resume el estado inicial de cada subsistema de la
 \textbf{Subsistema} & \textbf{Estado inicial} & \textbf{Resultado} \\ \hline
 Control y navegación & Autopiloto con modos Manual y Auto; misiones por waypoints completadas & Cumple \\ \hline
 Procesamiento a bordo & Sin ordenador a bordo ni ROS~2 & No cumple \\ \hline
-Percepción & Sin cámara ni LiDAR & No cumple \\ \hline
+Percepción & Sin cámara ni LIDAR & No cumple \\ \hline
 Registro de datos & Solo registro interno del autopiloto, descargado tras cada ensayo & No cumple \\ \hline
 Medición del consumo & Una sola rama de la propulsión medida & No cumple \\ \hline
 Alimentación de la carga útil & Sin alimentación para equipos adicionales & No cumple \\ \hline
@@ -127,15 +127,14 @@ Coordinación de la flota & Un único vehículo & No cumple \\ \hline
 \chapter{Planos de la cubierta de protección}
 \label{ap:planos}
 
-Este apéndice recoge los planos de fabricación de la cubierta de protección 
-descrita en la Sección~\ref{subsec:cubierta}. Cada vehículo dispone de su propia cubierta, 
-adaptada a la disposición de sus componentes y a los puntos de fijación de su casco, y ambas 
-se fabrican por impresión 3D en PLA. Como sus dimensiones superan el área de impresión disponible, 
-la cubierta se divide en dos piezas que se imprimen por separado y se unen después para formar una 
-sola, por lo que se incluye un plano de cada pieza. Las cotas de los planos se expresan en 
-milímetros. Los modelos tridimensionales de la pieza, a partir de los cuales se generan 
-estos planos y los archivos de impresión, se incluyen en la carpeta \texttt{cad} del repositorio 
-del proyecto (Apéndice~\ref{ap:repositorio}).
+Este apéndice recoge los planos de fabricación de la cubierta de protección descrita en la 
+Sección~\ref{subsec:cubierta}. Los dos vehículos emplean el mismo diseño de cubierta, ya que comparten la 
+disposición de los componentes y los puntos de fijación del casco, y cada uno lleva su propio ejemplar, fabricado 
+por impresión 3D en PLA. Como las dimensiones de la cubierta superan el área de impresión disponible, se
+divide en dos piezas que se imprimen por separado y se unen después para formar una sola, por lo que
+se incluye un plano de cada pieza. Las cotas de los planos se expresan en milímetros. Los archivos de 
+impresión de cada pieza se incluyen en la carpeta \texttt{cad} del repositorio del proyecto 
+(Apéndice~\ref{ap:repositorio}).
 
 La Tabla~\ref{tab:lista_planos} enumera los planos incluidos y su contenido.
 
@@ -153,8 +152,7 @@ La Tabla~\ref{tab:lista_planos} enumera los planos incluidos y su contenido.
     \end{tabular}
 \end{table}
 
-La Figura~\ref{fig:plano_c1} muestra el modelo CAD de la cubierta, a partir del cual se 
-generan los planos.
+Las Figuras~\ref{fig:plano_c1} y \ref{fig:plano_c2} recogen los planos de ambas piezas.
 
 \begin{figure}[p]
 \centering
@@ -182,7 +180,8 @@ Capítulo~\ref{cap:resultados} pueda trazarse hasta los datos y el código que l
 
 El repositorio se organiza en las carpetas de la Tabla~\ref{tab:repositorio}. El software corresponde a las 
 versiones empleadas en las pruebas: ROS~2 Jazzy en contenedores Docker en la estación base y en la Jetson, 
-ArduRover~4.7.2 en ambos autopilotos y el coordinador en su versión~5.3.
+ArduRover~4.7.2 en ambos autopilotos y el coordinador en su versión~5.3. Los nombres de las carpetas y los 
+archivos de descripción de cada una están en inglés; el código, los registros y los procedimientos, en español.
 
 \begin{table}[htbp]
 \centering
@@ -194,36 +193,36 @@ ArduRover~4.7.2 en ambos autopilotos y el coordinador en su versión~5.3.
 \hline
 \textbf{Carpeta} & \textbf{Contenido} & \textbf{Sección} \\
 \hline
-\texttt{software/base} & Coordinador, registro de la flota, instrumentos de medida (M2, M5, M8), receptor de muestras, visor en vivo, script de lanzamiento de misiones y analizador de misión & 4.4, 4.5, 6.1 \\
+\texttt{software/base} & Coordinador, script de lanzamiento de misiones, registro de la flota, instrumentos de medida (M1, M2, M5, M8), receptor de muestras, visor en vivo, preparación de misiones y captura del grafo de ROS~2 & \ref{sec:arquitectura_software}, \ref{sec:navegacion_cooperativa}, \ref{sec:montaje_experimental} \\
 \hline
-\texttt{software/usv1} & Nodos de la Jetson (misión, captura, eco y vigilancia de datos) y supervisor del agente Micro XRCE-DDS & 4.4, 4.6 \\
+\texttt{software/usv1} & Nodos de la Jetson (misión, captura, eco y vigilancia de datos), supervisor del agente Micro XRCE-DDS y servicio de arranque automático & \ref{sec:arquitectura_software}, \ref{sec:recuperacion} \\
 \hline
-\texttt{software/docker} & Imagen de ROS~2 Jazzy común a la estación base y a la Jetson, e interfaces propias & 4.4.1 \\
+\texttt{software/docker} & Definición de la imagen de ROS~2 Jazzy de la estación base e interfaces propias & \ref{subsec:pila_software} \\
 \hline
-\texttt{software/analysis} & Analizador de misión (M4, M5 y M6) y scripts de las figuras del Capítulo~6 & 6.1, 6.4 \\
+\texttt{software/analysis} & Analizador de misión (M4, M5 y M6), análisis de la prueba de sensores (M2, M3 y M9) y scripts de las figuras del Capítulo~6 & \ref{sec:montaje_experimental}, \ref{sec:res_validacion} \\
 \hline
-\texttt{configuracion} & Parámetros de los autopilotos empleados en cada prueba y resumen de la configuración de los radios & 4.2, 4.6, 6.5 \\
+\texttt{configuration} & Parámetros de los autopilotos empleados en cada prueba y resumen de la configuración de los radios & \ref{sec:diseno_comunicaciones}, \ref{sec:recuperacion}, \ref{sec:problemas} \\
 \hline
-\texttt{misiones} & Rutas de las misiones de validación: archivos de misión ejecutados, rutas originales de Mission Planner y archivos de revisión & 6.4 \\
+\texttt{missions} & Rutas de las misiones de validación: archivos de misión ejecutados, rutas originales de Mission Planner y archivos de revisión & \ref{sec:res_validacion} \\
 \hline
-\texttt{pruebas} & Registros CSV, registros del coordinador y de la Jetson, y resultados del análisis de cada prueba, organizados según la Sección~3.4 & 6.2, 6.3, 6.4 \\
+\texttt{tests} & Registros CSV, registros del coordinador, de la Jetson y de los autopilotos, y resultados del análisis de cada prueba, organizados según la Sección~3.4 & \ref{sec:resultados_unitarias}, \ref{sec:resultados_integracion}, \ref{sec:res_validacion} \\
 \hline
-\texttt{videos} & Vídeos completos de la cámara del USV1 en cada misión de validación, recomprimidos para su publicación & 6.4 \\
+\texttt{figures} & Trayectorias y error transversal de las misiones de validación, con sus datos, y grafo de ROS~2 medido & \ref{sec:grafo_medido}, \ref{sec:res_validacion} \\
 \hline
-\texttt{figuras} & Trayectorias y error transversal de todas las misiones de validación, incluidas las que no se muestran en el informe, y grafo de ROS~2 medido & 6.1.1, 6.4 \\
+\texttt{cad} & Archivos de impresión de la cubierta de protección & \ref{subsec:cubierta}, Apéndice~\ref{ap:planos} \\
 \hline
-\texttt{cad} & Modelo y planos de la cubierta de protección, y archivos de impresión & 4.7.2, Apéndice~C \\
-\hline
-\texttt{docs} & Procedimiento de arranque de la flota y listas de comprobación de las pruebas & 3.4, 6.1 \\
+\texttt{docs} & Procedimiento de arranque de la flota, lista de comprobación de campo, parámetros de seguridad y configuración de los radios & \ref{sec:pruebas}, \ref{sec:montaje_experimental} \\
 \hline
 \end{tabular}
 \end{table}
 
 \section*{Alcance de los datos}
 
-El repositorio incluye todos los registros a partir de los cuales se calculan las métricas del Capítulo~\ref{cap:resultados}, es 
-decir, la telemetría a 1~Hz, las latencias de M5, los registros de capturas de la cámara, los registros del 
-coordinador y de la Jetson, las grabaciones de rosbag2 de las misiones en el lago y los resultados de cada 
-análisis, así como los vídeos de la cámara de cada misión, recomprimidos para reducir su tamaño. No se incluyen 
-las copias de seguridad de la configuración de los radios, que contienen credenciales; en su lugar, se documentan 
-sus parámetros de campo.
+El repositorio incluye todos los registros a partir de los cuales se calculan las métricas del 
+Capítulo~\ref{cap:resultados}, es decir, la telemetría a 1~Hz, las latencias de M5, los registros de capturas 
+de la cámara, los registros del coordinador y de la Jetson, las grabaciones de rosbag2 y los registros de los 
+autopilotos de las misiones en el lago, y los resultados de cada análisis. Por su tamaño, las grabaciones en 
+vídeo de las pruebas y las imágenes y los vídeos de las sesiones de la cámara se publican aparte, con la 
+misma estructura de carpetas, en \url{https://drive.google.com/drive/folders/1DNkKxq_EGXwWeSH2zebhGAa2oxsYjBRR}. 
+No se incluyen las copias de seguridad de la configuración de los radios, que contienen credenciales; en su 
+lugar, se documentan sus parámetros de campo.

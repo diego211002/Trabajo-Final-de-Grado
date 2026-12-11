@@ -3,34 +3,45 @@
 
 \section{Conclusiones}
 
-El diagnóstico de las plataformas del grupo MACS mostró que su configuración no permitía una operación 
-cooperativa, ya que el balance de potencia de la propuesta de integración no se cerraba y cada vehículo dependía 
-de su propia estación de tierra (Apéndice~B). A partir de él se definieron doce métricas con sus valores marginal 
-e ideal (Tabla~3.2), que guiaron el diseño y sirvieron de criterio de aceptación de todas las pruebas.
+\begin{enumerate}
+    \item El diagnóstico de las plataformas del grupo MACS mostró que su configuración no permitía una 
+    operación cooperativa, ya que el balance de potencia de la propuesta de integración no se cerraba y cada 
+    vehículo dependía de su propia estación de tierra (Apéndice~\ref{ap:diagnostico}). A partir de él se 
+    definieron doce métricas con sus valores marginal e ideal (Tabla~\ref{tab:metricas}), que guiaron el 
+    diseño y sirvieron de criterio de aceptación de todas las pruebas.
 
-La arquitectura de integración del hardware habilita la operación autónoma de ambas plataformas sin comprometer 
-su integridad física: la masa añadida alcanza el valor ideal de M7, los cascos no se modifican y se mantienen 
-estables a flote (M11), y los conectores son accesibles (M12). La captura de datos cumple las métricas de 
-percepción, con la cámara en el valor ideal de M3 y M9 y una disponibilidad de los sensores de la flota del 
-94,0~\% (M2). Las pruebas identificaron, sin embargo, dos puntos débiles: el restablecimiento de la sesión DDS 
-del USV1 y la degradación intermitente del flujo de datos del USV2, cuya causa no pudo determinarse.
+    \item La arquitectura de integración del hardware habilita la operación autónoma de ambas plataformas sin 
+    comprometer su integridad física: la masa añadida, de 1,51~kg en el USV1 y 0,74~kg en el USV2, alcanza el 
+    valor ideal de M7, los cascos no se modifican y se mantienen estables a flote (M11), y los conectores son 
+    accesibles (M12). La captura de datos cumple las métricas de percepción, con la cámara en el valor ideal de 
+    M3 y M9 y una disponibilidad de los sensores de la flota del 94,0~\% (M2). Las pruebas identificaron, sin 
+    embargo, dos puntos débiles: el restablecimiento de la sesión DDS del USV1 y la degradación intermitente del 
+    flujo de datos del USV2, cuya causa no pudo determinarse.
 
-La arquitectura de comunicaciones y de navegación cooperativa se implementó tal como se diseñó, como confirma 
-el grafo de ROS~2 medido (Sección~6.1.1). La coordinación alcanza el valor ideal de latencia (M5), el canal 
-principal supera el alcance marginal de M8 y tres de los cuatro mecanismos de recuperación se verificaron (M10). 
-El esquema líder--seguidor, con la regla de separación mínima, permitió completar las misiones sin colisiones 
-entre los vehículos.
+    \item La arquitectura de comunicaciones y de navegación cooperativa se implementó tal como se diseñó, como 
+    confirma el grafo de ROS~2 medido (Sección~\ref{sec:grafo_medido}). La flota responde a los comandos en 
+    el 94,0~\% de los ciclos de arranque (M1), la coordinación alcanza el valor ideal de latencia (M5), 
+    el canal principal supera el alcance marginal de M8 y tres de los cuatro mecanismos de recuperación se 
+    verificaron (M10). El esquema líder--seguidor, con la regla de separación mínima, permitió completar las 
+    misiones sin colisiones entre los vehículos.
 
-La evaluación en el lago demuestra que la flota ejecuta misiones cooperativas en un entorno acuático real. La 
-flota alcanzó el 92,6~\% de los puntos de muestreo (M6), y todos los no alcanzados se deben a paradas ante 
-obstáculos no contemplados en la planificación de las rutas. El error de trayectoria cumple M4 en el USV1 y no 
-en el USV2, aunque ninguno de los dos resultados es estadísticamente robusto. El incumplimiento del USV2 no 
-procede de su guiado, sino de la interacción con el entorno y de su deriva durante las detenciones en modo 
-Hold.
+    \item La evaluación en el lago demuestra que la flota ejecuta misiones cooperativas en un entorno acuático 
+    real. La flota alcanzó el 92,6~\% de los puntos de muestreo con el criterio revisado (M6), y ninguno de los 
+    no alcanzados se debe a un fallo de navegación, sino a paradas del operador ante obstáculos no contemplados 
+    en la planificación, a puntos mal situados al diseñar la ruta o al fin de la ventana de pruebas. El error de 
+    trayectoria cumple M4 en el USV1 (92,3~\%) y no en el USV2 (88,2~\%), aunque, al no ser independientes las 
+    posiciones consecutivas, ninguno de los dos resultados puede tomarse como estadísticamente concluyente. El 
+    incumplimiento del USV2 no procede de su guiado, sino de la interacción con el entorno y de su deriva durante 
+    las detenciones en modo Hold.
 
-En conjunto, el sistema cumple el valor marginal de once de las doce métricas y el ideal de seis, por lo que se 
-alcanza el objetivo general. Las limitaciones observadas no comprometen la arquitectura, sino que señalan mejoras 
-concretas.
+    \item El sistema se desarrolló con un coste directo de 1360,93~\texteuro, gracias al aprovechamiento del 
+    inventario y de la infraestructura del grupo, mientras que su coste equivalente, de 4293,03~\texteuro, 
+    refleja el valor real de los recursos empleados (Capítulo~\ref{cap:analisis_economico}).
+
+    \item En conjunto, el sistema cumple el valor marginal de once de las doce métricas y el ideal de seis, por 
+    lo que se alcanza el objetivo general. Las limitaciones observadas no comprometen la arquitectura, sino que 
+    señalan mejoras concretas.
+\end{enumerate}
 
 
 \section{Recomendaciones}
@@ -39,11 +50,11 @@ concretas.
     \item \textbf{Detención del seguidor.} Detener el USV2 en modo Loiter en lugar de Hold, de modo que 
     mantenga su posición durante las esperas, y dimensionar la separación mínima en función de la longitud de 
     los tramos. Igualar además el radio de llegada de los autopilotos al radio de aceptación de la misión. Se 
-    espera que estos cambios eliminen la principal causa del incumplimiento de M4 en el USV2.
+    espera que estos cambios eliminen una de las dos causas del incumplimiento de M4 en el USV2.
     \item \textbf{Planificación de rutas y obstáculos.} Incorporar a la preparación de la misión zonas de 
     exclusión alrededor de los obstáculos conocidos, como el muelle, la plataforma flotante o la vegetación 
     de la orilla, y, a más largo plazo, la detección de obstáculos con la cámara de profundidad o con un LIDAR, 
-    cuyo coste se estima en el Capítulo~5.
+    cuyo coste se estima en el Capítulo~\ref{cap:analisis_economico}.
     \item \textbf{Flujo de datos del USV2.} Investigar la degradación del flujo de MAVLink entre su autopiloto 
     y MAVROS, con los registros internos del autopiloto y del radio. Una alternativa es dotar al USV2 de ordenador 
     a bordo, con lo que ambos vehículos compartirían la misma arquitectura de integración.

@@ -1,24 +1,73 @@
 \chapter*{Resumen}
 \thispagestyle{empty}
 
-El resumen es la síntesis de lo que aparecerá en la tesis. Tiene que ser lo suficientemente consiso y claro para que alguien que lo lea sepa qué esperar del resto de la tesis si la leyera completamente. Puede concluir con palabras clave, que son los temas principales tratados en el documento. El resumen queda fuera de la numeración del resto de secciones.
+Las plataformas USV del grupo MACS de la Universidad de Sevilla solo permitían operar un único vehículo,
+sin ordenador a bordo ni mecanismos de recuperación ante fallos, lo que impedía el muestreo cooperativo de
+la calidad del agua. 
 
-No se acostumbra utilizar referencias bibliográficas, tablas, o figuras
-en el resumen.
+Este proyecto diseña e implementa un sistema de dos USV autónomos que cooperan en un
+esquema líder--seguidor para muestrear puntos georreferenciados. La metodología de Ulrich y Eppinger define
+doce métricas y selecciona el concepto de solución, y el Modelo en V guía su construcción y verificación.
+La flota es heterogénea: el líder incorpora un ordenador a bordo NVIDIA Jetson, integrado con su autopiloto
+Pixhawk~6X mediante DDS, y una cámara de profundidad, mientras que el seguidor se gobierna desde la estación
+base mediante MAVROS. Ambos se comunican con la base a través de una red airMAX de 5~GHz en estrella, con
+un radioenlace RFD900x de respaldo, y un coordinador en ROS~2 libera los puntos del seguidor a medida que
+el líder los alcanza y mantiene una separación mínima entre ambos vehículos.
+
+La validación se realiza en banco y en un lago de La Rinconada (Sevilla), con 28,3~min de navegación
+cooperativa repartidos en siete misiones. El sistema supera el 94,0~\% de los ciclos de arranque y respuesta
+a comandos, mantiene una disponibilidad de sensores del 94,0~\% y captura imágenes a 2,00~Hz con una latencia
+media de 21,6~ms. Ningún mensaje de coordinación supera 0,26~s de latencia, el enlace principal mantiene la
+comunicación hasta 322~m y la masa añadida es de 1,51~kg en el líder y 0,74~kg en el seguidor, sin modificar
+los cascos. La flota alcanza el 92,6~\% de los puntos de muestreo, el 92,3~\% de las posiciones del líder y
+el 88,2~\% de las del seguidor tienen un error transversal de 2~m o menos, y se verifican tres de los cuatro
+mecanismos de recuperación.
+
+El sistema cumple el valor marginal de once de las doce métricas y el ideal de seis, con un coste directo de
+1360,93~\texteuro. El incumplimiento del error de trayectoria en el seguidor procede de su deriva durante las
+detenciones y de la interacción con el entorno, no de su guiado, y orienta las mejoras hacia la detención del
+seguidor sin pérdida de posición, la planificación de rutas con zonas de exclusión y el posicionamiento RTK.
 
 \bigskip
 
-\textbf{Palabras clave:} \scriptKeywords
+\textbf{Palabras clave:} vehículos de superficie no tripulados, sistemas multi-robot, navegación cooperativa,
+ROS~2, ArduPilot, monitorización ambiental.
 
 \clearpage
 \chapter*{Abstract}
 \thispagestyle{empty}
 
-The same as before, but in English.
+The USV platforms of the MACS group at the University of Seville could only operate a single vehicle,
+without an onboard computer or fault recovery mechanisms, which prevented cooperative water quality
+sampling.
+
+This project designs and implements a system of two autonomous USVs that cooperate in a leader--follower
+scheme to sample georeferenced points. The Ulrich and Eppinger methodology defines twelve metrics and
+selects the solution concept, and the V-Model guides its construction and verification. The fleet is
+heterogeneous: the leader carries an NVIDIA Jetson onboard computer, integrated with its Pixhawk~6X
+autopilot through DDS, and a depth camera, while the follower is commanded from the base station through
+MAVROS. Both vehicles communicate with the base over a 5~GHz airMAX star network, with an RFD900x radio
+link as backup, and a ROS~2 coordinator releases the follower's waypoints as the leader reaches them and
+keeps a minimum separation between both vehicles.
+
+The system is validated on the bench and on a lake in La Rinconada (Seville), with 28.3~min of cooperative
+navigation over seven missions. It passes 94.0\% of the startup and command response cycles, keeps a sensor
+availability of 94.0\% and captures images at 2.00~Hz with a mean latency of 21.6~ms. No coordination
+message exceeds 0.26~s of latency, the main link keeps communication up to 322~m, and the added mass is
+1.51~kg on the leader and 0.74~kg on the follower, with no modification of the hulls. The fleet reaches
+92.6\% of the sampling points, 92.3\% of the leader's positions and 88.2\% of the follower's have a
+cross-track error of 2~m or less, and three of the four recovery mechanisms are verified.
+
+The system meets the marginal value of eleven of the twelve metrics and the ideal value of six, at a
+direct cost of \texteuro{}1,360.93. The follower's trajectory error shortfall stems from its drift during
+stops and from its interaction with the environment, not from its guidance, and points the improvements
+towards stopping the follower without losing position, route planning with exclusion zones and RTK
+positioning.
 
 \bigskip
 
-\textbf{Keywords:} word 1, word 2, 
+\textbf{Keywords:} unmanned surface vehicles, multi-robot systems, cooperative navigation, ROS~2,
+ArduPilot, environmental monitoring.
 
 \cleardoublepage
 

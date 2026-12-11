@@ -178,7 +178,7 @@ Medidor de potencia I2C-INA-BM & 2 & 13,99 & 27,98 & Inventario \\ \hline
 \end{table}
 
 El hardware del sistema tiene un coste de reposición de 3360,58~\texteuro, de los que solo 1014,72~\texteuro, 
-el 30~\%, corresponden a compras del proyecto, es decir,  es decir, los dos radios Bullet AC, el radio Rocket, 
+el 30~\%, corresponden a compras del proyecto, es decir, los dos radios Bullet AC, el radio Rocket, 
 la Jetson y su regulador. El resto procede del inventario del grupo. Para el proyecto, estos componentes 
 no suponen un gasto, pero forman parte del sistema y se dedican a él durante su desarrollo, por lo que su 
 valor se incluye en el coste equivalente de la Sección~\ref{sec:coste_equivalente}. Este coste de reposición 
@@ -332,8 +332,8 @@ exige rediseñarla. La topología en estrella incorpora nuevos vehículos con el
 la estación base. Con un ordenador a bordo en cada vehículo, la misión puede cargarse en el 
 autopiloto y ejecutarse en modo Auto, de modo que cada vehículo completa su ruta sin depender 
 de la estación base para cada punto, y la estación base se dedica a supervisar la flota y a 
-coordinar misiones distintas. Por último, la masa añadida con el LIDAR, de unos 1,5~kg por 
-vehículo, se mantiene muy por debajo del valor marginal de M7. De este modo, la inversión de 
+coordinar misiones distintas. Por último, la masa añadida con el LIDAR, de unos 1,8~kg por 
+vehículo, se mantiene muy por debajo del valor marginal de M7. De este modo, la inversión de
 este proyecto no se pierde al ampliar la flota, sino que constituye la base sobre la que se 
 construye.
 
@@ -381,7 +381,7 @@ Misiones autónomas en modo Auto & Ordenador a bordo en cada vehículo, que perm
 Percepción con LIDAR & Ordenador a bordo con capacidad para procesar la información del sensor, necesidad de incorporar un LIDAR recogida en la Tabla~3.1 y un coste de unos 640~\texteuro{} por vehículo \\ \hline
 Detección y evitación de obstáculos & Ordenador a bordo con aceleración gráfica y cámara con medida de profundidad \\ \hline
 Posicionamiento de precisión & Autopilotos compatibles con receptores RTK, sin cambios en la arquitectura \\ \hline
-Controladores propios & Modo Guided gobernado desde ROS~2, que permite sustituir el guiado del autopiloto por algoritmos desarrollados y probados en simulación \\ \hline
+Controladores propios & Modo Guided gobernado desde ROS~2, que permite sustituir el guiado del autopiloto por algoritmos desarrollados y probados en simulación con Gazebo (Sección~\ref{subsec:mavlink_mavros}) \\ \hline
 Misiones múltiples, simultáneas y de distinto tipo & Coordinador en la estación base, que asigna y supervisa la misión de cada vehículo; necesidad recogida como trabajo futuro en el levantamiento con el cliente \\ \hline
 Muestreo de calidad del agua & Registro georreferenciado de los puntos de muestreo, al que pueden incorporarse sensores de calidad del agua \\ \hline
 \end{tabularx}
@@ -389,7 +389,7 @@ Muestreo de calidad del agua & Registro georreferenciado de los puntos de muestr
 
 Por último, los mecanismos de recuperación del sistema (Sección~\ref{sec:recuperacion}) protegen 
 activos de valor elevado. Cada vehículo integrado supone más de 1000~\texteuro{} solo en el hardware 
-añadido, a los que se suma el de la plataforma de partida, y su pérdida en el agua obligaría a 
+del sistema, a los que se suma el de la plataforma de partida, y su pérdida en el agua obligaría a
 reponerlos. Reducir ese riesgo mediante la supervisión, las acciones de seguridad y la recuperación 
 manual tiene, por tanto, también un valor económico. A ello se suma el valor formativo e institucional 
 del proyecto, que forma a un estudiante en robótica marina, fortalece la colaboración entre el 

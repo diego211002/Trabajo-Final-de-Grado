@@ -5,7 +5,7 @@
 
 El desarrollo de este proyecto combina dos metodologías: Ulrich y Eppinger (UE), para la 
 fase de definición del sistema, y el Modelo en V, para su construcción y verificación. Esta 
-sección presenta cada metodología por separado, la cual explica qué es cada una, por qué se 
+sección presenta cada metodología por separado y explica qué es cada una, por qué se 
 utiliza y en qué consisten sus etapas y cierra con la justificación de por qué se combinan en lugar 
 de aplicar una sola de forma exclusiva.
 
@@ -13,7 +13,7 @@ de aplicar una sola de forma exclusiva.
 
 UE es un marco ampliamente utilizado en ingeniería de diseño que estructura el desarrollo de un 
 producto o sistema desde una perspectiva centrada en las necesidades reales de sus usuarios \cite{Cite11}. 
-Su aporte principal es ordenar el proceso de toma de decisiones, la cual parte de información 
+Su aporte principal es ordenar el proceso de toma de decisiones, que parte de información 
 cualitativa del problema, la convierte en especificaciones y de ahí deriva conceptos de solución 
 comparables entre sí. Esto permite mantener trazabilidad desde el inicio, ya que cada decisión 
 técnica puede justificarse mediante la necesidad y la métrica que la originaron \cite{Cite11}.
@@ -43,7 +43,7 @@ El proceso de esta metodología consta de las siguientes etapas \cite{Cite11}:
 
 Este proyecto aplica formalmente solo estas etapas de la metodología de Ulrich y Eppinger, ya 
 que estas son las que corresponden a un sistema de ingeniería que aún no ha sido construido y para 
-el cual se debe decidir, qué solución implementar por módulo. 
+el cual se debe decidir qué solución implementar por módulo. 
 
 \subsection{Metodología Modelo en V}
 \label{subsec:modelo_v}
@@ -55,13 +55,13 @@ proyecto, y formalizado posteriormente para sistemas mecatrónicos en la norma a
 por Gausemeier y Moehringer \cite{Cite8}. 
 
 Se utiliza el Modelo en V en este proyecto porque el sistema desarrollado es, por naturaleza, 
-mecatrónico que es precisamente el escenario para el que la norma VDI 2206 fue concebida \cite{Cite8}. 
+mecatrónico, que es precisamente el escenario para el que la norma VDI 2206 fue concebida \cite{Cite8}. 
 Además, los objetivos específicos del proyecto están definidos mediante indicadores 
 cuantitativos de desempeño, es decir, criterios que solo pueden confirmarse mediante un proceso de 
 prueba explícito y trazable hasta el requisito que los originó. El Modelo en V provee esa 
 trazabilidad de forma nativa.
 
-El modelo se organiza en dos ramas: \cite{Cite7} \cite{Cite8}\\
+El modelo se organiza en dos ramas~\cite{Cite7} \cite{Cite8}:\\
 
 Rama izquierda (especificación y diseño), de forma descendente:
 
@@ -91,7 +91,7 @@ V para una mejor referencia \cite{Cite8}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1.0\textwidth]{fig/modelo_v.png}
-    \caption{Diagrama de flujo de la metodología en V \cite{Cite7} \cite{Cite8}\\}
+    \caption{Diagrama de flujo de la metodología en V~\cite{Cite7} \cite{Cite8}.}
     \label{fig:metodologia}
 
 \end{figure}
@@ -102,19 +102,18 @@ V para una mejor referencia \cite{Cite8}.
 
 UE y el Modelo en V no son metodologías competidoras sino complementarias, y por eso se combinan 
 en lugar de aplicar una sola de forma exclusiva. UE no incluye, en sus etapas 1 a 4, una estructura 
-de verificación en profundidad, mientras que Modelo en V, por su parte, no incluye 
+de verificación en profundidad, mientras que el Modelo en V, por su parte, no incluye 
 herramientas propias de generación y selección de conceptos, ya que este asume que el conjunto de 
-requisitos con el que arranca la rama izquierda ya existe. Ninguna de las dos, por separado, 
+requisitos con los que arranca la rama izquierda ya existe. Ninguna de las dos, por separado, 
 cubre el proceso completo que este proyecto necesita, pero en conjunto sí lo hacen. 
 
 En este proyecto, la división del trabajo queda en que la metodología UE determina qué construir, en este caso 
 necesidades, métricas, especificaciones y la selección del concepto a implementar por cada uno 
 de los módulos funcionales del sistema. El  Modelo en V determina cómo se construye y cómo se 
 verifica lo seleccionado. El punto de entrega entre ambas metodologías es exactamente el concepto 
-seleccionado al final de la etapa 4 de UE, que se convierte en los "Requisitos del sistema" con el 
+seleccionado al final de la etapa 4 de UE, que se convierte en los \textit{Requisitos del sistema} con los 
 que arranca la rama izquierda del Modelo en V.
 
-\newpage
 
 \section{Procedimiento para obtener necesidades, métricas y especificaciones}
 
@@ -143,7 +142,7 @@ Esta jerarquía de necesidades primarias y secundarias se resume en la Tabla \re
 \newpage
 
 \begin{longtable}{|c|p{12cm}|c|}
-\caption{Lista jerárquica de necesidades primarias y secundarias del sistema} \label{tab:necesidades} \\
+\caption{Lista jerárquica de necesidades primarias y secundarias del sistema.} \label{tab:necesidades} \\
 \hline
 \textbf{N.\textordmasculine{}} & \textbf{Necesidad} & \textbf{Importancia} \\
 \hline
@@ -211,8 +210,6 @@ la lista completa para preservar la trazabilidad del levantamiento con el client
 constancia de ellas como trabajo futuro.
 
 
-\newpage
-
 \subsection{Lista de especificaciones del sistema}
 
 Seguidamente, se procede a delimitar las métricas según las necesidades del cliente identificadas.
@@ -247,7 +244,7 @@ técnicamente alcanzable con la tecnología disponible.
     cualquiera de las dos vías de integración entre ROS~2 y el autopiloto \cite{Cite12}.
 \end{itemize}
 
-Siguiendo el procedimiento oficial de UE \cite{Cite11} cada necesidad se 
+Siguiendo el procedimiento oficial de UE~\cite{Cite11}, cada necesidad se 
 tradujo en una o más métricas verificables, ligadas explícitamente a su necesidad de origen y a 
 la importancia heredada de esta en la Tabla \ref{tab:necesidades}. Los valores objetivo se expresan, donde la información 
 lo permite, como valor marginal y valor ideal, siguiendo la 
@@ -255,15 +252,13 @@ directriz de que un valor único y exacto solo se usa cuando es obligatorio o no
 de otra forma. Estas métricas y valores objetivo se resumen en la Tabla \ref{tab:metricas}, que 
 constituye la lista de especificaciones del sistema.
 
-\newpage
-
 % ------------------------------------------------------------
 % TABLA 3.2 -- Métricas y valores objetivo (retrato, longtable)
 % ------------------------------------------------------------
 \footnotesize
 \setlength{\tabcolsep}{5pt}
 \begin{longtable}{|c|p{1.3cm}|p{3.1cm}|c|p{1cm}|p{1.6cm}|p{1.7cm}|p{3.6cm}|}
-\caption{Métricas y valores marginales e ideales del sistema} \label{tab:metricas} \\
+\caption{Métricas y valores marginales e ideales del sistema.} \label{tab:metricas} \\
 \hline
 \textbf{M.\textordmasculine{}} & \textbf{N.\textordmasculine{}} & \textbf{Métrica} & \textbf{Imp.} & \textbf{Unid.} & \textbf{Val. marginal} & \textbf{Val. ideal} & \textbf{Verificación} \\
 \hline
@@ -309,15 +304,13 @@ investigación buscó establecerlo, y en ambos casos se confirmó la viabilidad 
 por el equipo mediante literatura sobre latencia en ROS~2.
 
 Las métricas M7, M9, M10, M11 y M12
-tampoco requirieron ningún tipo de investigación adicional, ya que el peso máximo de componentes,
+no requirieron ningún tipo de investigación adicional, ya que el peso máximo de componentes,
 la frecuencia de imágenes, el número de mecanismos de recuperación y las dos condiciones
 binarias fueron indicados directamente por el equipo de MACS durante la entrevista (Apéndice~\ref{ap:entrevista}), aunque esos valores se registran únicamente en la Tabla \ref{tab:metricas} y
 no como necesidades independientes en la Tabla \ref{tab:necesidades}. Las métricas M1, M2 y M6, por su parte,
 no cuentan con un valor equivalente ni en la entrevista ni en la literatura consultada, ya que
 se establecieron como criterio de aceptación definido por el propio equipo de desarrollo del
 proyecto, ante la ausencia de un estándar externo aplicable a un sistema de este alcance.
-
-\newpage
 
 Para verificar la trazabilidad completa entre las necesidades del cliente y las métricas
 definidas, se construyó una matriz de correspondencia entre las siete necesidades primarias
@@ -328,7 +321,7 @@ resume en la Figura \ref{fig:matriz}.
 \begin{figure}[H]
     \centering
     \includegraphics[width=1.0\textwidth]{fig/matriz.png}
-    \caption{Matriz de necesidades y métricas del sistema}
+    \caption{Matriz de necesidades y métricas del sistema.}
     \label{fig:matriz}
 
 \end{figure}
@@ -355,14 +348,14 @@ desarrolla en la siguiente sección.
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{fig/caja_negra.png}
-    \caption{Caja negra del sistema a diseñar}
+    \caption{Caja negra del sistema a diseñar.}
     \label{fig:caja-negra}
 \end{figure}
 
 \begin{figure}[htbp]
     \centering
     \includegraphics[width=\textwidth]{fig/descomposicion.png}
-    \caption{Descomposición funcional de primer nivel del sistema a diseñar}
+    \caption{Descomposición funcional de primer nivel del sistema a diseñar.}
     \label{fig:descomposicion-funcional}
 \end{figure}
 
@@ -373,8 +366,6 @@ interna, que es a partir del conocimiento y la experiencia del equipo con la pla
 la externa, mediante literatura técnica y análisis comparativo de productos disponibles. En esta
 etapa no se aplica ningún filtro ni selección, ya que solo se busca generar el listado más exhaustivo
 posible de alternativas, que se evaluarán formalmente en la etapa de selección de conceptos.
-
-\newpage
 
 
 \subsubsection*{Recibir y ejecutar comandos}
@@ -434,6 +425,8 @@ posible de alternativas, que se evaluarán formalmente en la etapa de selección
     el presupuesto energético del USV \cite{Cite16}. \\
 
 \end{itemize}
+
+\newpage
 
 \subsubsection*{Percibir el entorno}
 
@@ -811,10 +804,10 @@ SF10 & Integrar y proteger la estructura del USV con hardware nuevo & Estructura
 \section{Pruebas y validación del sistema}
 \label{sec:pruebas}
   
-Siguiendo la rama derecha del Modelo en V definida en la Sección 3.1.2, esta sección detalla
+Siguiendo la rama derecha del Modelo en V definida en la Sección~\ref{subsec:modelo_v}, esta sección detalla
 las pruebas concretas planeadas para cada uno de sus tres niveles, trazando cada una a las
-métricas correspondientes de la Tabla \ref{tab:metricas} y, a través de estas, a las necesidades del cliente
-de la Tabla \ref{tab:necesidades}. Cuando varias métricas se verifican de forma natural durante la misma
+métricas correspondientes de la Tabla~\ref{tab:metricas} y, a través de estas, a las necesidades del cliente
+de la Tabla~\ref{tab:necesidades}. Cuando varias métricas se verifican de forma natural durante la misma
 ejecución de prueba, se agrupan en una sola, en vez de repetir el montaje experimental.
 
 El Objetivo específico 1 no requiere pruebas, ya que su resultado es el diagnóstico de la plataforma 
@@ -859,12 +852,12 @@ Además, para que la aproximación normal sea válida se verifica que
 
 Los parámetros adoptados son un nivel de confianza del 95\,\% ($Z = 1.96$), un error
  $e = 10\%$, y una proporción esperada $p$ igual al valor marginal de cada métrica
-en la Tabla \ref{tab:metricas}, de modo que la muestra permite verificar que el sistema alcanza, al menos,
+en la Tabla~\ref{tab:metricas}, de modo que la muestra permite verificar que el sistema alcanza, al menos,
 el desempeño mínimo exigido. Se adopta $e = 10\%$ y no el valor usual de 5\,\% debido a
 que las pruebas de campo tienen un coste y una disponibilidad de plataformas limitados; con
 $e = 5\%$ los tamaños requeridos se duplicarían o más. Las métricas que se determinan por
 medición directa de un conjunto reducido de elementos (M7, M10, M11 y M12) se verifican por
-censo, y M9 y M8 se tratan como se indica en cada prueba.
+censo, y M8 y M9 se tratan como se indica en cada prueba.
 
 
 \subsection{Pruebas unitarias por subsistema}
@@ -897,7 +890,7 @@ Ecuación~\eqref{eq:normal}, por lo que, según la Ecuación~\eqref{eq:min},
   n = \left\lceil \frac{5}{0.10} \right\rceil = 50 \text{ ciclos,}
 \end{equation*}
 repartidos en 25 por vehículo, lo que además cumple el mínimo de 10 ciclos por vehículo
-establecido en la Tabla \ref{tab:metricas}. El criterio de aceptación es una tasa de éxito $\geq 90\%$.
+establecido en la Tabla~\ref{tab:metricas}. El criterio de aceptación es una tasa de éxito $\geq 90\%$.
 
 \textbf{Prueba 2: Desempeño de sensores en misión continua (M2, M3, M9).} Esta prueba
 verifica, en una única misión continua de al menos 30 minutos en laboratorio, la 
@@ -1032,6 +1025,7 @@ n_{\text{misiones}} = \left\lceil \frac{49}{2 \cdot 5} \right\rceil = 5 \text{ m
 que se ejecutan en su totalidad en un entorno acuático real. El criterio de aceptación es que al menos 
 el 85~\% de los puntos de muestreo se alcancen.
 
+\newpage
 
 La Tabla~\ref{tab:muestras} resume el tamaño de muestra planeado para cada prueba.
 
